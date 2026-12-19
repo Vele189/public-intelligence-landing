@@ -1,0 +1,28 @@
+---
+// Cape Town 2026 wards, drawn from the City's own boundary file (see scripts/build-map.mjs).
+// Outline only: no ward is coloured by data until a measure passes its release gates.
+import map from "../data/ward-map.json";
+interface Props { class?: string }
+const { class: cls = "" } = Astro.props;
+---
+<figure class:list={["ward-map", cls]}>
+  <svg preserveAspectRatio="xMaxYMax meet" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-labelledby="wm-title">
+    <title id="wm-title">Outline map of the {map.count} City of Cape Town wards, 2026 boundaries</title>
+    {map.wards.map((w) => (
+      <path d={w.d} tabindex="-1"><title>Ward {w.ward}</title></path>
+    ))}
+  </svg>
+</figure>
+
+<style>
+  .ward-map { margin: 0; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  path {
+    fill: rgba(230, 223, 209, 0.03);
+    stroke: rgba(230, 223, 209, 0.42);
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+    transition: fill .2s ease, stroke .2s ease;
+  }
+  path:hover { fill: rgba(201, 137, 95, 0.55); stroke: #e0a98a; }
+</style>

@@ -1,0 +1,157 @@
+@import "@fontsource/libre-caslon-display/400.css";
+@import "@fontsource/libre-caslon-text/400.css";
+@import "@fontsource/libre-caslon-text/400-italic.css";
+@import "@fontsource/libre-caslon-text/700.css";
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";
+
+/* Body text: TeX Gyre Pagella, a free Palatino clone (GUST Font License, see public/fonts/pagella). */
+@font-face { font-family: "TeX Gyre Pagella"; src: url("/fonts/pagella/texgyrepagella-regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "TeX Gyre Pagella"; src: url("/fonts/pagella/texgyrepagella-italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "TeX Gyre Pagella"; src: url("/fonts/pagella/texgyrepagella-bold.otf") format("opentype"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "TeX Gyre Pagella"; src: url("/fonts/pagella/texgyrepagella-bolditalic.otf") format("opentype"); font-weight: 600 700; font-style: italic; font-display: swap; }
+
+/* Field-notebook palette: unbleached paper, charcoal ink, one earth accent. */
+:root {
+  --deep: #23201b;         /* charcoal: dark pages, buttons */
+  --deep-2: #2e2a23;
+  --deep-line: #4a443a;
+  --accent: #a4472a;       /* oxide red, used sparingly */
+  --accent-ink: #8c3a20;
+  --accent-soft: #ead8c6;
+  --olive: #6f7150;
+  --ochre: #b98a35;
+  --ink: #1f1c18;
+  --text: #3b362f;
+  --muted: #7a7064;
+  --panel: #e9e2d4;        /* darker paper */
+  --line: #cdc2ae;
+  --paper: #f3eee4;
+  --on-deep: #e6dfd1;      /* text on charcoal */
+  --on-deep-muted: #a69c8c;
+  --display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;  /* big headings, numbers */
+  --serif: "Libre Caslon Text", Georgia, serif;                             /* small headings, italics */
+  --body: "TeX Gyre Pagella", Palatino, "Palatino Linotype", "Book Antiqua", serif;
+  --ui: "Source Sans 3", system-ui, sans-serif;                             /* the product illustration only */
+  --mono: "Courier Prime", "Courier New", monospace;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .04' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .45 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--body); font-size: 17px; color: var(--text); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, h4, p, blockquote, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- The page: an A4 landscape sheet. Everything inside is sized in em, and
+   1em is a fixed share of the page width, so a page looks the same at any size. ---------- */
+.page {
+  container-type: inline-size;
+  aspect-ratio: 1.4142 / 1;
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+}
+/* Paper: fine grain plus faint fibre blotches, over every page. */
+.page::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 40;
+  background-image: var(--grain), var(--fibres);
+  background-size: 240px 240px, 600px 600px;
+  mix-blend-mode: multiply; opacity: .26;
+}
+.pg {
+  position: absolute; inset: 0;
+  font-size: 1.75cqw;           /* page = 57em wide, 40.4em tall */
+  line-height: 1.5;
+  padding: 2.6em 3em 3.8em;
+  display: flex; flex-direction: column;
+}
+.pg-dark { background: var(--deep); color: var(--on-deep); }
+.pg-bleed { padding: 0; }
+
+.folio {
+  position: absolute; left: 3em; right: 3em; bottom: 1.3em;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 0.62em; color: var(--muted); letter-spacing: 0.04em;
+}
+.folio b { font-family: var(--serif); font-weight: 500; font-size: 1.25em; color: var(--ink); letter-spacing: 0; }
+.pg-dark .folio, .pg-bleed .folio { color: var(--on-deep-muted); }
+.pg-dark .folio b, .pg-bleed .folio b { color: var(--on-deep); }
+
+/* Type */
+.eyebrow {
+  font-family: var(--mono); font-size: 0.66em; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent-ink); display: flex; gap: 0.8em; align-items: center; margin-bottom: 1.2em;
+}
+.eyebrow::before { content: ""; width: 2em; height: 0.08em; background: currentColor; }
+.pg-dark .eyebrow { color: var(--ochre); }
+.h2 { font-family: var(--serif); font-size: 2.15em; font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 1.05; }
+.h2 em, .h2 i { font-family: var(--serif); font-style: italic; color: var(--accent-ink); }
+.h3 { font-family: var(--serif); font-size: 1.1em; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.lede { font-size: 1.12em; line-height: 1.5; margin-top: 0.9em; }
+.body { margin-top: 1em; }
+.small { font-size: 0.86em; line-height: 1.5; }
+.src { font-family: var(--mono); font-size: 0.6em; color: var(--muted); line-height: 1.5; }
+.src a { text-underline-offset: 0.25em; }
+.rule { padding-bottom: 0.6em; border-bottom: 0.06em solid var(--ink); margin-bottom: 0.6em; }
+
+/* Panels */
+.panel { background: var(--panel); border-radius: 0.25em; padding: 2em; }
+.inner { background: var(--paper); border-radius: 0.2em; padding: 1.8em; border: 0.06em solid var(--line); }
+
+/* Proof pill: one hard fact, with its source. */
+.proof {
+  display: flex; gap: 1.2em; align-items: center;
+  background: var(--deep); color: var(--on-deep); border-radius: 0.25em; padding: 0.7em 2em 0.7em 0.7em;
+}
+.proof-icon { flex: none; width: 4.2em; height: 4.2em; border-radius: 0.2em; background: var(--paper); display: grid; place-items: center; }
+.proof-icon svg { width: 2.6em; height: 2.6em; }
+.proof p { font-size: 0.86em; line-height: 1.45; }
+.proof strong { color: #e0a98a; font-weight: 600; }
+.proof cite { display: block; font-style: normal; font-family: var(--mono); font-size: 0.78em; color: var(--on-deep-muted); margin-top: 0.4em; }
+
+/* Tile: icon square, bold title, rule, short text. */
+.tile-icon { width: 5.2em; height: 4em; border-radius: 0.2em; background: var(--panel); display: grid; place-items: center; margin-bottom: 1em; }
+.tile-icon svg { width: 2.6em; height: 2.6em; }
+
+.chip { font-family: var(--mono); font-size: 0.56em; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.25em 0.7em; border-radius: 0.15em; white-space: nowrap; }
+.chip-pilot { background: var(--accent); color: var(--paper); }
+.chip-planned { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 0.1em var(--line); }
+
+.btn { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.7em 1.3em; border-radius: 0.2em; font-weight: 600; text-decoration: none; font-size: 0.9em; }
+.btn svg { width: 1.1em; height: 1.1em; }
+.btn-primary { background: var(--accent); color: var(--paper); }
+.btn-dark { background: var(--deep); color: var(--paper); }
+.btn-outline { box-shadow: inset 0 0 0 0.1em var(--deep); color: var(--deep); }
+.cta .btn-outline { box-shadow: inset 0 0 0 0.1em var(--paper); color: var(--paper); }
+
+/* Photos: warm-toned black and white, slightly lifted blacks, like a print. */
+.photo-grey { filter: grayscale(1) sepia(.16) contrast(1.06) brightness(.98); }
+.cover-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Spine: shading where the page bends into the binding (flipbook only) ---------- */
+.gutter { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+html[data-mode="flip"] .gutter { display: block; }
+/* Left page: light falls off towards the spine on the right, with a soft crease. */
+.side-left .gutter {
+  background:
+    linear-gradient(to left, rgba(0,0,0,.30) 0, rgba(0,0,0,.14) 1.2%, rgba(0,0,0,.06) 3.5%, rgba(0,0,0,0) 9%),
+    linear-gradient(to left, rgba(255,255,255,0) 9%, rgba(255,255,255,.10) 14%, rgba(255,255,255,0) 22%),
+    linear-gradient(to right, rgba(0,0,0,.05) 0, rgba(0,0,0,0) 4%);
+}
+/* Right page: mirror image. */
+.side-right .gutter {
+  background:
+    linear-gradient(to right, rgba(0,0,0,.34) 0, rgba(0,0,0,.16) 1.2%, rgba(0,0,0,.07) 3.5%, rgba(0,0,0,0) 10%),
+    linear-gradient(to right, rgba(255,255,255,0) 10%, rgba(255,255,255,.10) 15%, rgba(255,255,255,0) 23%),
+    linear-gradient(to left, rgba(0,0,0,.05) 0, rgba(0,0,0,0) 4%);
+}
+/* Covers are stiff board: a lighter hinge, no curl. */
+.page[data-density="hard"] .gutter { opacity: .55; }

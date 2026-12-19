@@ -1,0 +1,26 @@
+{
+  "name": "public-intelligence-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "map": "node scripts/build-map.mjs"
+  },
+  "dependencies": {
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/libre-caslon-display": "^5.3.1",
+    "@fontsource/libre-caslon-text": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.2",
+    "astro": "^6.0.5",
+    "page-flip": "^2.0.7"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "topojson-server": "^3.0.1",
+    "topojson-simplify": "^3.0.3"
+  }
+}

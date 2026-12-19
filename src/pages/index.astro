@@ -1,0 +1,1059 @@
+---
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import Photo from "../components/Photo.astro";
+import WardMap from "../components/WardMap.astro";
+import Page from "../components/Page.astro";
+import Chapter from "../components/Chapter.astro";
+import ExplodedView from "../components/ExplodedView.astro";
+import KnowledgeGraph from "../components/KnowledgeGraph.astro";
+import { site, sources, problemStats, demo, pillars, epistemic, verifyLoop, gates, principles, stats, seedTopics, steps, built, lenses, contributors, phases, laterTopics, fund } from "../data/content";
+
+const T = 20; // total pages: keep even, so the back cover closes the book. Each spread: chapter page left, content right.
+const year = new Date().getFullYear();
+const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-7 13H8L1 15z" fill="none" stroke="#c9895f" stroke-width="2.2"/><path d="M11.5 9h7l3.5 6-3.5 6h-7L8 15z" fill="#c9895f"/></svg>`;
+---
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.name} · Ask a question, get the evidence</title>
+  <meta name="description" content={site.description} />
+  <meta property="og:title" content={`${site.name}: ${site.tagline}`} />
+  <meta property="og:description" content={site.description} />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#23201b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>
+    // Pick the view before first paint: flipbook on wide screens, a one-page swipe book elsewhere.
+    // ?view=pdf, ?view=flip or ?view=deck overrides. PDF mode is also what printing uses.
+    (function () {
+      var v = new URLSearchParams(location.search).get("view");
+      var wide = matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
+      document.documentElement.dataset.mode = v === "pdf" || v === "flip" || v === "deck" ? v : wide ? "flip" : "deck";
+    })();
+  </script>
+</head>
+<body>
+  <!-- Flipbook chrome (desktop): small tool box top right, logo bottom right, progress bar -->
+  <div class="tools" role="toolbar" aria-label="Fact sheet tools">
+    <button type="button" id="t-lens" aria-label="Magnifier: enlarge text under the pointer" aria-pressed="true" data-tip="Magnifier">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/><path d="M7 8.5h6M7 11.5h4" stroke-width="1.4"/></svg>
+    </button>
+    <button type="button" id="t-zoom" aria-label="Zoom" aria-pressed="false" data-tip="Zoom in">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg>
+    </button>
+    <button type="button" id="t-full" aria-label="Full screen" data-tip="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+    <button type="button" id="t-sound" aria-label="Page sound" aria-pressed="true" data-tip="Page sound">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" data-print aria-label="Save as PDF" data-tip="Save as PDF">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    </button>
+  </div>
+  <!-- Magnifier (flipbook, mouse only): a copy of the page under the pointer, drawn at 2x -->
+  <div class="loupe" id="loupe" aria-hidden="true"><div class="loupe-in" id="loupe-in"></div></div>
+  <a class="big-logo" href={site.github} aria-label="Public Intelligence on GitHub">
+    <Fragment set:html={Mark} /><span>PUBLIC<br /><b>INTELLIGENCE</b></span>
+  </a>
+
+  <!-- PDF chrome (mobile) -->
+  <header class="pdf-bar">
+    <span class="pdf-file"><Fragment set:html={Mark} /><span>public-intelligence-fact-sheet.pdf</span></span>
+    <span class="pdf-count" aria-live="polite"><span id="pdf-n">1</span> / {T}</span>
+    <button type="button" class="pdf-btn deck-sound" id="d-sound" aria-label="Page sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" class="pdf-btn" data-print aria-label="Save as PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    </button>
+  </header>
+
+  <main class="stage">
+    <div id="book-wrap">
+      <div class="edge edge-l" aria-hidden="true"></div>
+      <div class="edge edge-r" aria-hidden="true"></div>
+      <div class="spine" aria-hidden="true"></div>
+      <div id="book">
+
+        <!-- Cover -->
+        <Page n={1} total={T} title="Cover" tone="dark" hard folio={false}>
+          <div class="cover-grid" aria-hidden="true"></div>
+          <div class="cover-top"><Fragment set:html={Mark} /><span>Public <b>Intelligence</b></span></div>
+          <div class="cover-bottom">
+            <h1 class="cover-title">Ask a question about South Africa.</h1>
+          </div>
+          <WardMap class="cover-map" />
+          <div class="cover-tab" aria-hidden="true"></div>
+        </Page>
+
+        <!-- Chapter 01 · The problem -->
+        <Chapter n={2} total={T} num={1} title="The problem" line="The data is public. The answers are not." photo="burst-pipe" alt="Water gushing from a burst pipe in a residential street" variant="split" pos="40% 50%" />
+
+        <!-- The problem -->
+        <Page n={3} total={T} title="The problem">
+          <div class="why">
+            <div class="panel why-text">
+              <h2 class="h2">Published is not the same as public</h2>
+              <p class="lede">South Africa produces and publishes vast amounts of public data. However, this information remains scattered across separate portals, PDFs and mapping services, each with its own formats, classification systems, inconsistencies and limitations.</p>
+              <p class="body small">Answering straightforward public questions objectively requires the ability to locate, interpret and contextualise evidence. Without accessible means to do so, residents, journalists and policymakers are left relying on fragmented information, personal experiences and competing narratives.</p>
+              <div class="why-stats">
+                {problemStats.map((s) => (
+                  <div>
+                    <p class="stat-value">{s.value}</p>
+                    <p class="stat-label rule">{s.label}</p>
+                    <p class="small">{s.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="why-photo"><Photo name="cape-flats-aerial" alt="Aerial view of a dense Cape Town neighbourhood divided by a main road" width={900} class="cover-img" /></div>
+            <div class="proof why-proof">
+              <p>In October 2026 residents logged <strong>17,633 water service requests</strong> with the City of Cape Town. Every one is public. Turning them into a fair answer is the hard part.</p>
+            </div>
+          </div>
+        </Page>
+
+        <!-- Chapter 02 · The product -->
+        <Chapter n={4} total={T} num={2} title="The product" line="Start with a question, not a dataset." photo="hands-on-map" alt="Hands resting on a large printed map" variant="split" pos="50% 50%" />
+
+        <!-- The product -->
+        <Page n={5} total={T} title="The product">
+          <div class="prod">
+            <div class="prod-text">
+              <h2 class="h2">Start with a question. We assemble the evidence.</h2>
+              <p class="lede small">Don't make people search through datasets, reports and disconnected public systems. Give them a way to investigate the questions that matter.</p>
+              <ol class="prod-steps">
+                <li><b>Ask.</b> Ask in plain language about a place, public service, institution or issue.</li>
+                <li><b>Resolve.</b> We identify the relevant geography, subject and timeframe, connecting your question to the appropriate sources of information.</li>
+                <li><b>Examine the evidence.</b> Every finding is contextualised, with claims distinguished as known, estimated, reported or uncertain.</li>
+                <li><b>Choose your perspective.</b> Explore the same evidence through different perspectives, whether you're a resident, journalist, policymaker, councillor or researcher.</li>
+              </ol>
+            </div>
+            <ExplodedView />
+          </div>
+        </Page>
+
+        <!-- Chapter 03 · How it works -->
+        <Chapter n={6} total={T} num={3} title="How it works" line="Scattered records, joined into one layer." photo="flat-lay" alt="Printed records, rulers and pens spread across a desk" variant="split" pos="35% 50%" />
+
+        <!-- How it connects -->
+        <Page n={7} total={T} title="How it connects">
+          <h2 class="h2">A unified layer for public intelligence.</h2>
+          <div class="conn">
+            <div class="conn-left">
+              <ul class="pillars">
+                {pillars.map((p) => (
+                  <li>
+                    <div class="tile-icon"><Icon name={p.icon} /></div>
+                    <div><h3 class="h3">{p.title}</h3><p class="small">{p.text}</p></div>
+                  </li>
+                ))}
+              </ul>
+              <div class="compare">
+                <p><b>Data portals provide access to datasets.</b> They leave the interpretation and discovery of relationships to the user.</p>
+                <p><b>Dashboards present predefined indicators.</b> They offer limited flexibility in investigating broader questions.</p>
+                <p class="us"><b>Public intelligence connects the two.</b> It brings together relevant evidence, establishes relationships and provides a structured basis for understanding public issues.</p>
+              </div>
+            </div>
+            <figure class="panel kg">
+              <KnowledgeGraph />
+            </figure>
+          </div>
+        </Page>
+
+        <!-- Chapter 04 · Trust -->
+        <Chapter n={8} total={T} num={4} title="Trust" line="Every claim says what kind of knowledge it is." photo="water-meter" alt="Close-up of an old municipal water meter" variant="split" pos="50% 50%" />
+
+        <!-- Trust -->
+        <Page n={9} total={T} title="Evidence you can check">
+          <h2 class="h2">Evidence with transparent provenance.</h2>
+          <div class="trust">
+            <div class="panel trust-col">
+              <h3 class="h3 rule">Every finding carries an explicit evidence classification.</h3>
+              <ul class="epi">
+                {epistemic.map((e) => (<li><span class:list={["status", `s-${e.status.toLowerCase()}`]}>{e.status}</span><p class="small">{e.text}</p></li>))}
+              </ul>
+            </div>
+            <div class="panel trust-col">
+              <h3 class="h3 rule">A progressive process of evidence verification.</h3>
+              <ol class="loop">
+                {verifyLoop.map((s, i) => (<li><span class="loop-n">{i + 1}</span><div><b>{s.title}</b><p class="small">{s.text}</p></div></li>))}
+              </ol>
+            </div>
+          </div>
+          <div class="trust-foot">
+            <div>
+              <p class="gates-title"><span>5</span> standards govern the release of information.</p>
+              <ol class="gates">
+                {gates.map((g, i) => (<li title={g.text}><span class="gate-n">{String(i + 1).padStart(2, "0")}</span><h4 class="h3">{g.title}</h4></li>))}
+              </ol>
+            </div>
+            <ul class="princ">
+              {principles.map((p) => (<li><b>{p.title}.</b> {p.text}</li>))}
+            </ul>
+          </div>
+        </Page>
+
+        <!-- Chapter 05 · Where we start -->
+        <Chapter n={10} total={T} num={5} title="Where we start" line="Cape Town first. Not Cape Town only." photo="cape-flats-wide" alt="Aerial view across the Cape Flats towards Table Mountain" variant="bleed" pos="50% 50%" />
+
+        <!-- Where we start -->
+        <Page n={11} total={T} title="Where we start: Cape Town">
+          <h2 class="h2">Initial geographic focus: Cape Town</h2>
+          <div class="start">
+            <div class="start-card">
+              <div class="inner">
+                <p class="start-big">Water and sanitation</p>
+                <p class="start-label rule">Primary research area</p>
+                <blockquote class="start-q">To what extent does water service reliability vary across Cape Town, how has it changed over time, and how effectively are reported service disruptions addressed by the municipality?</blockquote>
+                <div class="mini-stats">
+                  {stats.map((s) => (<div><p class="ms-v">{s.value}</p><p class="ms-l">{s.label}</p></div>))}
+                </div>
+                <p class="src">Source: City of Cape Town open data.</p>
+              </div>
+            </div>
+            <div class="start-photo"><Photo name="communal-tap" alt="A woman fills a yellow water container at a communal tap" width={700} grey={false} class="cover-img" /></div>
+          </div>
+          <p class="seed-title">Establishing the initial evidence base</p>
+          <ul class="seed">
+            {seedTopics.map((t) => (
+              <li>
+                <h3 class="h3">{t.name}</h3>
+                <p class="small">{t.why}</p>
+              </li>
+            ))}
+          </ul>
+        </Page>
+
+        <!-- Chapter 06 · Already working -->
+        <Chapter n={12} total={T} num={6} title="Already working" line="Built and running on real City data." photo="standpipe" alt="A municipal standpipe on a wet street" variant="split" pos="50% 60%" />
+
+        <!-- Already working -->
+        <Page n={13} total={T} title="Already working">
+          <div class="panel how">
+            <h2 class="h2">An operational data infrastructure.</h2>
+            <p class="lede small">The underlying data infrastructure is operational and processes real public datasets from the City of Cape Town. Its collection, transformation and validation processes are documented, publicly accessible and supported by automated tests.</p>
+            <div class="inner how-inner">
+              <div class="tiles">
+                {steps.map((s) => (
+                  <div class="tile">
+                    <div class="tile-icon"><Icon name={s.icon} /></div>
+                    <h3 class="h3 rule">{s.title}</h3>
+                    <p class="small">{s.text}</p>
+                  </div>
+                ))}
+              </div>
+              <ul class="built">
+                {built.map((b) => (<li><b>{b.k}:</b> {b.t}</li>))}
+              </ul>
+            </div>
+            <div class="how-cutout" aria-hidden="true"><Photo name="water-technician-cutout" alt="" width={700} /></div>
+          </div>
+        </Page>
+
+        <!-- Chapter 07 · Who it serves -->
+        <Chapter n={14} total={T} num={7} title="Who it serves" line="One evidence layer, read four ways." photo="ward-meeting" alt="Residents at a meeting in a community hall" variant="split" pos="50% 50%" />
+
+        <!-- Who it serves -->
+        <Page n={15} total={T} title="Who it serves">
+          <div class="panel community">
+            <h2 class="h2">One evidence base, multiple perspectives.</h2>
+            <p class="lede small narrow">The underlying evidence remains consistent across all audiences. Its presentation, language and level of detail are adapted to different informational needs, while preserving the same findings, qualifications and source references.</p>
+            <ul class="inner people">
+              {lenses.map((c) => (
+                <li>
+                  <Photo name={c.photo} alt="" width={420} class="person-img" />
+                  <div><h3 class="h3">{c.title}</h3><p class="small">{c.text}</p></div>
+                </li>
+              ))}
+            </ul>
+            <ul class="people helpers">
+              {contributors.map((c) => (
+                <li>
+                  <Photo name={c.photo} alt="" width={300} class="person-img" />
+                  <div><h3 class="h3">{c.title}</h3><p class="small">{c.text}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Page>
+
+        <!-- Chapter 08 · Roadmap -->
+        <Chapter n={16} total={T} num={8} title="Roadmap" line="One topic at a time, each cheaper than the last." photo="reservoir" alt="A low reservoir with cracked, dry banks" variant="split" pos="55% 50%" />
+
+        <!-- Roadmap -->
+        <Page n={17} total={T} title="Roadmap">
+          <div class="panel road">
+            <h2 class="h2">From local evidence to national infrastructure.</h2>
+            <p class="lede small road-lede">The initiative begins with a defined geographical scope and progressively expands its coverage across municipalities, public institutions and research areas. Each expansion builds upon the existing evidence infrastructure, methodologies and source relationships.</p>
+            <ol class="phases">
+              {phases.map((p) => (
+                <li class:list={[p.tag === "Now" && "is-now"]}>
+                  <h3 class="h3">{p.title}</h3>
+                  <p class="small"><b>{p.sub}.</b> {p.text}</p>
+                </li>
+              ))}
+            </ol>
+            <div class="inner later">
+              <p class="h3">Potential areas of public-interest research</p>
+              <ul class="later-list">{laterTopics.map((t) => (<li>{t}</li>))}</ul>
+              <p class="small later-note">Each research area builds upon the same underlying evidence infrastructure, retaining common standards for data collection, source attribution, verification and public accessibility.</p>
+            </div>
+            <div class="products-cutout" aria-hidden="true"><Photo name="data-fellow-cutout" alt="" width={600} /></div>
+          </div>
+        </Page>
+
+
+        <!-- Chapter 09 · The ask -->
+        <Chapter n={18} total={T} num={9} title="The ask" line="Help us prove it in Cape Town." photo="asking-question" alt="A resident types a question on a phone beside a water container" variant="split" pos="45% 50%" />
+
+        <!-- What funding builds -->
+        <Page n={19} total={T} title="What funding builds">
+          <div class="who">
+            <div>
+              <h2 class="h2">What funding makes possible.</h2>
+              <p class="lede small fund-lede">Funding supports the development of the underlying evidence infrastructure, public-facing research capabilities and community participation mechanisms required to establish a sustainable public intelligence initiative.</p>
+              <ul class="fund">
+                {fund.map((f) => (<li><span class="fund-n">{f.n}</span><div><h3 class="h3">{f.title}</h3><p class="small">{f.text}</p></div></li>))}
+              </ul>
+              <div class="panel data-from">
+                <p class="eyebrow">Institutional structure</p>
+                <p class="small"><b>A hybrid public-interest and technology model.</b> An independent public-interest initiative oversees research priorities, evidence standards, public documentation and community participation. A separate technology entity undertakes the development and maintenance of the supporting digital infrastructure.</p>
+                <p class="small">Public-interest research, methodologies and community contributions remain accessible. The underlying software is developed as open-source infrastructure under the Apache 2.0 licence.</p>
+              </div>
+            </div>
+            <div class="ask-col">
+            <div class="ask-photo"><Photo name="youth-verification" alt="Three people checking sources together at a laptop" width={700} class="cover-img" /></div>
+            <div class="cta">
+              <h3 class="cta-h">Supporting the initial research programme</h3>
+              <p class="small">Establishing the Cape Town evidence base provides the foundation for a broader national public intelligence infrastructure.</p>
+              <p class="small">Initial funding will support the development of interconnected datasets, research methodologies, verification processes and public access mechanisms, creating a framework that can progressively extend across additional topics and municipalities.</p>
+              <div class="cta-contact">
+                <p class="cta-contact-l">Contact</p>
+                <a class="cta-mail" href="mailto:info@continuityos.co.za">info@continuityos.co.za</a>
+              </div>
+            </div>
+            </div>
+          </div>
+        </Page>
+
+        <!-- Back cover -->
+        <Page n={20} total={T} title="Back cover" tone="dark" hard folio={false}>
+          <div class="cover-grid back-grid" aria-hidden="true"></div>
+          <div class="cover-top"><Fragment set:html={Mark} /><span>Public <b>Intelligence</b></span></div>
+          <p class="back-tag">{site.tagline}</p>
+          <ul class="back-links">
+            <li><a href={site.plan}>The plan: how the system works</a></li>
+            <li><a href={site.roadmap}>What we are building now</a></li>
+            <li><a href={site.github}>Code and methods on GitHub</a></li>
+          </ul>
+          <div class="back-legal">
+            <p>Code: Apache 2.0. City of Cape Town data used under its open data terms. Auditor-General figures from the MFMA reports 2023–24 and 2024–25.</p>
+            <p>Photographs are illustrations made with an image generator. They do not show real people or specific places. The result page on page 5 is an illustration, not real findings.</p>
+            <p>© {year} Public Intelligence</p>
+          </div>
+        </Page>
+      </div>
+      <button type="button" class="corner corner-prev" id="prev" aria-label="Previous page">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button type="button" class="corner corner-next" id="next" aria-label="Next page">
+        <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      </button>
+      <p class="deck-hint" id="deck-hint" aria-hidden="true">Swipe or tap to turn the page</p>
+      <p class="deck-rotate" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 13.5a8.5 8.5 0 0 0 6 6.5m-2.2.8 2.2-.8-.8-2.2"/></svg>
+        Turn your phone sideways for larger pages.
+      </p>
+    </div>
+    <!-- Swipe book controls (mobile) -->
+    <nav class="deck-nav" aria-label="Pages">
+      <button type="button" id="d-prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <div class="deck-track" id="deck-track"><div class="deck-thumb" id="deck-thumb"></div></div>
+      <button type="button" id="d-next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button>
+      <span class="deck-count" aria-hidden="true"><span id="deck-n">1</span> / {T}</span>
+    </nav>
+    <div class="progress" id="progress" role="slider" aria-label="Page" aria-valuemin="1" aria-valuemax={T} aria-valuenow="1" tabindex="0">
+      <div class="progress-thumb" id="progress-thumb"></div>
+    </div>
+  </main>
+
+  <script>
+    import { PageFlip } from "page-flip";
+
+    const root = document.documentElement;
+    const mode = root.dataset.mode;
+    const params = new URLSearchParams(location.search);
+    const pages = Array.from(document.querySelectorAll<HTMLElement>(".page"));
+    const total = pages.length;
+    const hashPage = () => {
+      const m = location.hash.match(/page-(\d+)/);
+      return m ? Math.min(total, Math.max(1, Number(m[1]))) : 1;
+    };
+    const setHash = (n: number) => history.replaceState(null, "", `${location.search}#page-${n}`);
+
+    // Save as PDF: print the stacked pages, one per A4 landscape sheet.
+    document.querySelectorAll("[data-print]").forEach((b) =>
+      b.addEventListener("click", () => {
+        if (mode === "pdf") window.print();
+        else location.href = `?view=pdf&print=1${location.hash}`;
+      }),
+    );
+
+    // Page-turn sound: a short burst of filtered noise, made in the browser (no audio file).
+    let soundOn = localStorage.getItem("pi-sound") !== "off";
+    let ctx: AudioContext | null = null;
+    const rustle = () => {
+      if (!soundOn) return;
+      ctx ??= new AudioContext();
+      const len = Math.floor(ctx.sampleRate * 0.45);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.6)), 2) * (1 - t) * 0.6;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass"; band.frequency.value = 2400; band.Q.value = 0.6;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.5;
+      src.connect(band).connect(gain).connect(ctx.destination);
+      src.start();
+    };
+
+    // Sound needs a user gesture before it may play (mobile browsers): wake it on first touch.
+    const wake = () => { ctx ??= new AudioContext(); ctx.resume(); };
+    addEventListener("pointerdown", wake, { once: true });
+    addEventListener("touchend", wake, { once: true });
+
+    if (mode === "flip" || mode === "deck") {
+      // Desktop shows open spreads; phones show one page at a time with the same page turn.
+      const portrait = mode === "deck";
+      const book = document.getElementById("book")!;
+      const wrap = document.getElementById("book-wrap")!;
+      const prev = document.getElementById("prev") as HTMLButtonElement;
+      const next = document.getElementById("next") as HTMLButtonElement;
+      const bar = document.getElementById("progress")!;
+      const thumb = document.getElementById("progress-thumb")!;
+      const pf = new PageFlip(book, {
+        width: 842, height: 595, size: "stretch" as any,
+        // page-flip goes single-page when the block is narrower than 2 x minWidth.
+        minWidth: portrait ? 2400 : 200, maxWidth: 4000, minHeight: 141, maxHeight: 2830,
+        showCover: true, usePortrait: portrait, autoSize: true, swipeDistance: 24,
+        maxShadowOpacity: 0.5, flippingTime: 900, drawShadow: true,
+        mobileScrollSupport: false, showPageCorners: true, clickEventForward: true,
+        startPage: hashPage() - 1,
+      } as any);
+      pf.loadFromHTML(pages);
+
+      const spreads = Math.ceil((total - 2) / 2) + 2; // cover, inner spreads, back cover
+      const show = (i: number) => {
+        const last = total - 1;
+        const left = i === 0 || i >= last ? i : i % 2 === 1 ? i : i - 1;
+        const at = left === 0 ? "cover" : left >= last ? "back" : "open";
+        wrap.dataset.at = at;
+        if (!portrait) setHash(left + 1);
+        prev.hidden = at === "cover";
+        next.hidden = at === "back";
+        const s = left === 0 ? 0 : left >= last ? spreads - 1 : (left + 1) / 2;
+        thumb.style.width = `${100 / spreads}%`;
+        thumb.style.left = `${(s * 100) / spreads}%`;
+        bar.setAttribute("aria-valuenow", String(left + 1));
+      };
+      // Phone controls: page count, bottom buttons, progress, first-visit hint, sound switch.
+      const dPrev = document.getElementById("d-prev") as HTMLButtonElement;
+      const dNext = document.getElementById("d-next") as HTMLButtonElement;
+      const dThumb = document.getElementById("deck-thumb")!;
+      const hint = document.getElementById("deck-hint")!;
+      const deckUi = (i: number) => {
+        if (!portrait) return;
+        setHash(i + 1);
+        document.getElementById("pdf-n")!.textContent = String(i + 1);
+        document.getElementById("deck-n")!.textContent = String(i + 1);
+        dPrev.disabled = i === 0;
+        dNext.disabled = i === total - 1;
+        dThumb.style.width = `${100 / total}%`;
+        dThumb.style.transform = `translateX(${i * 100}%)`;
+        if (i > 0 && hint.classList.contains("on")) { hint.classList.remove("on"); localStorage.setItem("pi-swiped", "1"); }
+      };
+      if (portrait) {
+        // On one page the spine is the page's left edge, so page-flip only completes a drag that
+        // reaches it. Complete it once the corner is halfway across instead, like a real page.
+        const fc = (pf as any).flipController;
+        if (fc && typeof fc.stopMove === "function") {
+          fc.stopMove = function () {
+            if (this.calc === null) return;
+            const pos = this.calc.getPosition();
+            const rect = this.getBoundsRect();
+            const y = this.calc.getCorner() === "bottom" ? rect.height : 0;
+            if (pos.x <= rect.pageWidth * 0.5) this.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
+            else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
+          };
+        }
+        // page-flip's own backward turn on a single page slides or twists the page in. Play the
+        // forward curl in reverse instead: jump to the previous page while it is drawn fully
+        // turned away, then curl it back over the current one.
+        pf.flipPrev = () => {
+          const c = pf.getCurrentPageIndex();
+          if (c <= 0 || pf.getState() !== "read" || !fc) return;
+          pf.turnToPage(c - 1);
+          const rect = fc.getBoundsRect();
+          const y = rect.height - 1;
+          if (!fc.start({ x: rect.left + rect.width - 2, y: rect.top + y })) return;
+          fc.setState("flipping");
+          fc.calc.calc({ x: -rect.pageWidth + 1, y });
+          fc.animateFlippingTo({ x: -rect.pageWidth + 1, y }, { x: rect.pageWidth - 1, y: y - rect.height / 10 }, false);
+        };
+        // A slow drag that starts on the left half is a backward turn: let it run on release.
+        let backFrom: number | null = null;
+        const startTouch = pf.startUserTouch.bind(pf);
+        pf.startUserTouch = (pos: { x: number; y: number }) => {
+          const r = fc.getBoundsRect();
+          if (pos.x < r.left + r.width * 0.75) { backFrom = pos.x; return; } // left half of the visible page
+          startTouch(pos);
+        };
+        addEventListener("touchend", (e) => {
+          if (backFrom === null) return;
+          const x = e.changedTouches[0].clientX - book.getBoundingClientRect().left;
+          if (x - backFrom > 30) pf.flipPrev();
+          backFrom = null;
+        });
+        // A quick tap turns the page: right half forward, left half back. (page-flip waits
+        // 250 ms before it treats a touch as a drag, so it ignores taps on its own.)
+        let tx = 0, ty = 0, tt = 0;
+        wrap.addEventListener("touchstart", (e) => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; tt = e.timeStamp; }, { passive: true });
+        wrap.addEventListener("touchend", (e) => {
+          const t = e.changedTouches[0];
+          if (e.timeStamp - tt > 240 || Math.hypot(t.clientX - tx, t.clientY - ty) > 10) return;
+          if ((e.target as Element).closest("a, button")) return;
+          const r = wrap.getBoundingClientRect();
+          if (t.clientX > r.left + r.width / 2) pf.flipNext(); else pf.flipPrev();
+        });
+        dPrev.addEventListener("click", () => pf.flipPrev());
+        dNext.addEventListener("click", () => pf.flipNext());
+        if (!localStorage.getItem("pi-swiped")) setTimeout(() => hint.classList.add("on"), 900);
+        const dSound = document.getElementById("d-sound")!;
+        dSound.setAttribute("aria-pressed", String(soundOn));
+        dSound.addEventListener("click", () => {
+          soundOn = !soundOn;
+          localStorage.setItem("pi-sound", soundOn ? "on" : "off");
+          dSound.setAttribute("aria-pressed", String(soundOn));
+        });
+      }
+      pf.on("flip", (e) => { show(Number(e.data)); deckUi(Number(e.data)); rustle(); });
+      // Hide the centre crease while a page is moving over it.
+      pf.on("changeState", (e) => wrap.classList.toggle("turning", e.data !== "read"));
+      show(pf.getCurrentPageIndex());
+      deckUi(pf.getCurrentPageIndex());
+      book.classList.add("ready");
+
+      prev.addEventListener("click", () => pf.flipPrev());
+      next.addEventListener("click", () => pf.flipNext());
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "PageDown") pf.flipNext();
+        if (e.key === "ArrowLeft" || e.key === "PageUp") pf.flipPrev();
+      });
+      bar.addEventListener("click", (e) => {
+        const r = bar.getBoundingClientRect();
+        const s = Math.min(spreads - 1, Math.floor(((e.clientX - r.left) / r.width) * spreads));
+        pf.flip(s === 0 ? 0 : s === spreads - 1 ? total - 1 : s * 2 - 1);
+      });
+
+      // Tools
+      const zoomBtn = document.getElementById("t-zoom")!;
+      zoomBtn.addEventListener("click", () => {
+        const on = root.classList.toggle("zoomed");
+        zoomBtn.setAttribute("aria-pressed", String(on));
+        zoomBtn.dataset.tip = on ? "Zoom out" : "Zoom in";
+        requestAnimationFrame(() => { pf.update(); show(pf.getCurrentPageIndex()); });
+      });
+      document.getElementById("t-full")!.addEventListener("click", () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else root.requestFullscreen?.();
+      });
+      const fullBtn = document.getElementById("t-full")!;
+      document.addEventListener("fullscreenchange", () => { fullBtn.dataset.tip = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+      const soundBtn = document.getElementById("t-sound")!;
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.dataset.tip = soundOn ? "Page sound: on" : "Page sound: off";
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        localStorage.setItem("pi-sound", soundOn ? "on" : "off");
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        soundBtn.dataset.tip = soundOn ? "Page sound: on" : "Page sound: off";
+      });
+      addEventListener("resize", () => requestAnimationFrame(() => pf.update()));
+
+      // Magnifier. The lens holds a copy of the page under the pointer, laid out at ZOOM times
+      // the page width. Every size on a page is relative to its width, so the copy re-flows
+      // sharp at the larger size; it is not an enlarged picture.
+      if (!matchMedia("(pointer: coarse)").matches) {
+        const ZOOM = 2;
+        const lens = document.getElementById("loupe")!;
+        const lensIn = document.getElementById("loupe-in")!;
+        const lensBtn = document.getElementById("t-lens")!;
+        const TEXT = "h1, h2, h3, p, li, cite, a, .xv, .kg, .status, .chip, .btn, .stat-label";
+        const NOT = "img, .tools, .corner, .progress";
+        const copies = new Map<HTMLElement, HTMLElement>();
+        let lensOn = localStorage.getItem("pi-lens") !== "off";
+        let down = false;
+        let current: HTMLElement | null = null;
+        let frame = 0;
+        const copyOf = (page: HTMLElement) => {
+          let c = copies.get(page);
+          if (!c) {
+            c = page.cloneNode(true) as HTMLElement;
+            c.removeAttribute("style");
+            c.removeAttribute("id");
+            c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+            c.querySelectorAll("[aria-labelledby]").forEach((n) => n.removeAttribute("aria-labelledby"));
+            c.querySelectorAll("img").forEach((n) => n.setAttribute("loading", "eager"));
+            [...c.classList].forEach((k) => k.startsWith("stf__") && c.classList.remove(k));
+            c.classList.add("loupe-page");
+            copies.set(page, c);
+          }
+          return c;
+        };
+        const hide = () => { lens.classList.remove("on"); };
+        const place = (x: number, y: number) => {
+          if (!lensOn || down || root.classList.contains("zoomed") || wrap.classList.contains("turning")) return hide();
+          const hit = document.elementsFromPoint(x, y);
+          const el = hit.find((n) => n.closest(".page") && !n.closest(".loupe")) as HTMLElement | undefined;
+          const page = el?.closest<HTMLElement>(".page");
+          if (!el || !page || el.closest(NOT) || !el.closest(TEXT)) return hide();
+          const r = page.getBoundingClientRect();
+          const c = copyOf(page);
+          if (current !== c) { lensIn.replaceChildren(c); current = c; }
+          const R = lens.offsetWidth / 2;
+          c.style.width = `${r.width * ZOOM}px`;
+          c.style.height = `${r.height * ZOOM}px`;
+          c.style.transform = `translate(${R - (x - r.left) * ZOOM}px, ${R - (y - r.top) * ZOOM}px)`;
+          lens.style.transform = `translate(${x - R}px, ${y - R}px)`;
+          lens.classList.add("on");
+        };
+        book.addEventListener("mousemove", (e) => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => place(e.clientX, e.clientY));
+        });
+        book.addEventListener("mouseleave", hide);
+        book.addEventListener("mousedown", () => { down = true; hide(); });
+        addEventListener("mouseup", () => { down = false; });
+        addEventListener("wheel", hide, { passive: true });
+        pf.on("changeState", (e) => { if (e.data !== "read") hide(); });
+        addEventListener("resize", hide);
+        lensBtn.setAttribute("aria-pressed", String(lensOn));
+        lensBtn.dataset.tip = lensOn ? "Magnifier" : "Magnifier (off)";
+        lensBtn.addEventListener("click", () => {
+          lensOn = !lensOn;
+          localStorage.setItem("pi-lens", lensOn ? "on" : "off");
+          lensBtn.setAttribute("aria-pressed", String(lensOn));
+          lensBtn.dataset.tip = lensOn ? "Magnifier" : "Magnifier (off)";
+          if (!lensOn) hide();
+        });
+      } else {
+        document.getElementById("t-lens")!.remove();
+      }
+    } else {
+      const label = document.getElementById("pdf-n")!;
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const en of entries) {
+            if (en.isIntersecting) {
+              const n = pages.indexOf(en.target as HTMLElement) + 1;
+              label.textContent = String(n);
+              setHash(n);
+            }
+          }
+        },
+        { rootMargin: "-45% 0px -45% 0px" },
+      );
+      pages.forEach((p) => io.observe(p));
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+      if (params.get("print")) window.addEventListener("load", () => setTimeout(() => window.print(), 300));
+    }
+
+    // Switch view when the window crosses the breakpoint, unless the reader chose one.
+    if (!params.get("view")) {
+      const mq = matchMedia("(min-width: 900px) and (min-height: 560px)");
+      mq.addEventListener("change", () => location.reload());
+    }
+  </script>
+</body>
+</html>
+
+<style>
+  /* ================= Flipbook mode (desktop) ================= */
+  :global(html[data-mode="flip"]) body { height: 100vh; overflow: hidden; background: #1b1915; }
+  :global(html[data-mode="flip"]) .pdf-bar { display: none; }
+  :global(html[data-mode="flip"]) .stage { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 70px 0 40px; }
+  /* Spread = two landscape pages: width = 2 x 1.4142 x height. */
+  :global(html[data-mode="flip"]) #book-wrap { position: relative; width: min(calc(100vw - 180px), calc((100vh - 190px) * 2.8284)); }
+  :global(html.zoomed[data-mode="flip"]) body { overflow: auto; }
+  :global(html.zoomed[data-mode="flip"]) .stage { height: auto; min-height: 100vh; justify-content: flex-start; align-items: flex-start; padding: 70px 60px 60px; width: max-content; }
+  :global(html.zoomed) .big-logo { display: none !important; }
+  :global(html.zoomed[data-mode="flip"]) #book-wrap { width: calc(100vw * 1.6); }
+  :global(html[data-mode="flip"]) #book:not(.ready) { visibility: hidden; }
+  :global(html[data-mode="flip"]) #book { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45)); }
+
+  /* Page-stack edges, like a real book's thickness */
+  .edge { position: absolute; top: 0.6%; bottom: 0.6%; width: 7px; z-index: 0; display: none; border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #efe9dc 0 1px, #c9bfac 1px 2px); }
+  :global(html[data-mode="flip"]) .edge-l { display: block; left: -6px; }
+  :global(html[data-mode="flip"]) .edge-r { display: block; right: -6px; }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="cover"] .edge-l,
+  :global(html[data-mode="flip"]) #book-wrap[data-at="back"] .edge-r { display: none; }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="back"] .edge-l { left: -6px; }
+
+  /* Crease down the middle of an open spread */
+  .spine { display: none; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px); z-index: 15; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.55) 50%, rgba(0,0,0,.35)); }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="open"] .spine { display: block; }
+  #book-wrap.turning .spine { display: none !important; }
+
+  .corner {
+    position: absolute; bottom: 8px; z-index: 20; width: 38px; height: 38px; border: 0; border-radius: 50%;
+    background: none; color: #fff; cursor: pointer; display: none; place-items: center; opacity: 0.85;
+  }
+  .corner:hover { opacity: 1; color: var(--ochre); }
+  .corner svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  :global(html[data-mode="flip"]) .corner { display: grid; }
+  .corner[hidden] { display: none !important; }
+  .corner-prev { left: -52px; }
+  .corner-next { right: -52px; }
+
+  .tools {
+    position: fixed; top: 18px; right: 24px; z-index: 40; display: none; gap: 2px; padding: 4px;
+    background: rgba(243, 238, 228, 0.94); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  }
+  :global(html[data-mode="flip"]) .tools { display: flex; }
+  .tools button { width: 40px; height: 36px; border: 0; background: none; border-radius: 6px; cursor: pointer; display: grid; place-items: center; color: var(--deep); }
+  .tools button:hover, .tools button[aria-pressed="true"]#t-zoom { background: var(--panel); }
+  .tools svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #t-sound .mute { display: none; }
+  /* Tooltips under the tool buttons, on hover and keyboard focus */
+  .tools button { position: relative; }
+  .tools button[data-tip]::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, -4px);
+    padding: 5px 9px; border-radius: 3px; background: var(--paper); color: var(--ink);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .12s ease, transform .12s ease;
+  }
+  .tools button[data-tip]::before {
+    content: ""; position: absolute; top: calc(100% + 5px); left: 50%; transform: translate(-50%, -4px);
+    border: 5px solid transparent; border-top: 0; border-bottom-color: var(--paper); opacity: 0; transition: opacity .12s ease, transform .12s ease;
+  }
+  .tools button:last-child[data-tip]::after { left: auto; right: -4px; transform: translateY(-4px); }
+  .tools button:hover::after, .tools button:hover::before,
+  .tools button:focus-visible::after, .tools button:focus-visible::before { opacity: 1; transform: translate(-50%, 0); transition-delay: .25s; }
+  .tools button:last-child:hover::after, .tools button:last-child:focus-visible::after { transform: none; }
+  .tools button[aria-pressed="true"]#t-lens { background: var(--panel); }
+
+  /* Magnifier lens */
+  .loupe {
+    position: fixed; left: 0; top: 0; z-index: 60; width: 290px; height: 290px; border-radius: 50%;
+    pointer-events: none; display: none; opacity: 0; transition: opacity .15s ease;
+  }
+  /* The rim: a separate ring, so the hard clip on the content below cannot cut it off */
+  .loupe::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(31,28,24,.55), 0 0 0 5px rgba(243,238,228,.9), 0 0 0 6px rgba(31,28,24,.25), 0 14px 30px rgba(0,0,0,.35); }
+  :global(html[data-mode="flip"]:not(.zoomed)) .loupe { display: block; }
+  .loupe:global(.on) { opacity: 1; }
+  .loupe-in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: var(--paper); }
+  .loupe-in :global(.loupe-page) { position: absolute; left: 0; top: 0; aspect-ratio: auto; transform-origin: 0 0; }
+  .loupe-in :global(.loupe-page .gutter) { display: none; }
+  /* A soft glass highlight over the copy */
+  .loupe::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.18), rgba(255,255,255,0) 45%), radial-gradient(circle, rgba(0,0,0,0) 70%, rgba(31,28,24,.12) 100%); }
+  #t-sound[aria-pressed="false"] .mute { display: inline; }
+  #t-sound[aria-pressed="false"] .wave { display: none; }
+
+  .big-logo {
+    position: fixed; right: 30px; bottom: 22px; z-index: 5; display: none; align-items: center; gap: 12px;
+    color: var(--on-deep); text-decoration: none; font-family: var(--mono); font-size: 15px; line-height: 1.1; letter-spacing: 0.14em;
+  }
+  .big-logo :global(svg) { width: 46px; height: 46px; }
+  .big-logo b { color: var(--ochre); font-weight: 400; }
+  :global(html[data-mode="flip"]) .big-logo { display: flex; }
+
+  .progress { display: none; position: relative; width: min(560px, 50vw); height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); cursor: pointer; }
+  :global(html[data-mode="flip"]) .progress { display: block; }
+  :global(html.zoomed) .progress { display: none !important; }
+  .progress-thumb { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--ochre); transition: left .4s ease; }
+
+  /* ================= Swipe book (mobile, ?view=deck) ================= */
+  :global(html[data-mode="deck"]) { --pw: min(calc(100vw - 24px), calc((100dvh - 48px - 68px - env(safe-area-inset-bottom)) * 1.4142)); }
+  :global(html[data-mode="deck"]) body { height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #1b1915; }
+  :global(html[data-mode="deck"]) .stage { height: calc(100dvh - 48px); display: flex; flex-direction: column; }
+  :global(html[data-mode="deck"]) #book-wrap { width: var(--pw); margin: auto; position: relative; flex: none; }
+  :global(html[data-mode="deck"]) #book { touch-action: none; -webkit-user-select: none; user-select: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 16px 28px rgba(0,0,0,.45)); }
+  /* page-flip sets a min-width from its settings; the phone page must fit the screen instead. */
+  :global(html[data-mode="deck"] #book.stf__parent) { min-width: 0 !important; }
+  :global(html[data-mode="deck"]) #book:not(.ready) { visibility: hidden; }
+  :global(html[data-mode="deck"] .page img) { -webkit-user-drag: none; }
+  :global(html[data-mode="deck"]) .pdf-file span { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+  .deck-sound { display: none !important; }
+  :global(html[data-mode="deck"]) .deck-sound { display: grid !important; }
+  .deck-sound .mute { display: none; }
+  .deck-sound[aria-pressed="false"] .mute { display: inline; }
+  .deck-sound[aria-pressed="false"] .wave { display: none; }
+
+  .deck-nav { display: none; }
+  :global(html[data-mode="deck"]) .deck-nav { display: flex; align-items: center; justify-content: center; gap: 14px;
+    height: 68px; padding-bottom: env(safe-area-inset-bottom); flex: none; }
+  .deck-nav button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(243,238,228,.08); color: var(--on-deep);
+    display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .deck-nav button:active { background: rgba(243,238,228,.18); }
+  .deck-nav button:disabled { opacity: .25; }
+  .deck-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .deck-track { width: min(200px, 44vw); height: 3px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .deck-thumb { height: 100%; border-radius: 2px; background: var(--ochre); transition: transform .48s cubic-bezier(.2, .8, .2, 1); }
+
+  .deck-count { display: none; font-family: var(--mono); font-size: 12px; color: var(--on-deep); opacity: .8; min-width: 4.5em; }
+  .deck-rotate { display: none; }
+  @media (orientation: portrait) {
+    :global(html[data-mode="deck"]) .deck-rotate { display: flex; gap: 10px; align-items: center; position: absolute; left: 50%; top: calc(100% + 24px);
+      transform: translateX(-50%); width: min(300px, 80vw); color: var(--on-deep-muted); font-size: 13px; line-height: 1.4; pointer-events: none; }
+    .deck-rotate svg { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--ochre); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  }
+  /* Phone on its side: drop the top bar and slim the controls so the page gets the height. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    :global(html[data-mode="deck"]) { --pw: min(calc(100vw - 120px), calc((100dvh - 46px - 14px - env(safe-area-inset-bottom)) * 1.4142)); }
+    :global(html[data-mode="deck"]) .pdf-bar { display: none; }
+    :global(html[data-mode="deck"]) .stage { height: 100dvh; }
+    :global(html[data-mode="deck"]) .deck-nav { height: 46px; gap: 12px; }
+    :global(html[data-mode="deck"]) .deck-nav button { width: 36px; height: 36px; }
+    :global(html[data-mode="deck"]) .deck-count { display: block; text-align: right; }
+    :global(html[data-mode="deck"]) .deck-nav::before { content: ""; min-width: 4.5em; }
+  }
+  .deck-hint { display: none; }
+  :global(html[data-mode="deck"]) .deck-hint { display: block; position: absolute; left: 50%; bottom: 12px; z-index: 30; pointer-events: none;
+    transform: translate(-50%, 6px); opacity: 0; transition: opacity .4s ease, transform .4s ease;
+    padding: 6px 12px; border-radius: 3px; background: rgba(243,238,228,.94); color: var(--ink);
+    font-family: var(--mono); font-size: 12px; letter-spacing: .04em; white-space: nowrap; }
+  :global(html[data-mode="deck"]) .deck-hint:global(.on) { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ================= PDF mode (?view=pdf, print) ================= */
+  :global(html[data-mode="pdf"]) body { background: #d9d2c4; }
+  :global(html[data-mode="pdf"]) #book { display: flex; flex-direction: column; gap: 12px; padding: 12px 8px 40px; max-width: 1100px; margin: 0 auto; }
+  :global(html[data-mode="pdf"] .page) { box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.12); scroll-margin-top: 60px; }
+
+  .pdf-bar {
+    position: sticky; top: 0; z-index: 30; height: 48px; padding: 0 8px 0 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--deep); color: var(--on-deep); font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+  }
+  .pdf-file { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .pdf-file :global(svg) { width: 20px; height: 20px; flex: none; }
+  .pdf-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pdf-count { font-family: var(--mono); background: #171511; padding: 4px 10px; border-radius: 4px; flex: none; }
+  .pdf-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+  .pdf-btn svg { width: 20px; height: 20px; }
+
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    .pdf-bar, .tools, .big-logo, .progress, .corner, .edge { display: none !important; }
+    :global(html) body { background: #fff !important; }
+    #book { padding: 0 !important; gap: 0 !important; max-width: none !important; }
+    :global(.page) { width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none !important; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  /* ================= Page layouts (em: page is 57em x 40.4em, see .pg) ================= */
+  .push { margin-top: auto; }
+  .center { text-align: center; }
+  .narrow { max-width: 40em; }
+  .lede.center { margin-inline: auto; }
+  .h2 + .lede { margin-top: 0.5em; }
+
+  /* Status chips: what kind of knowledge a claim is */
+  .status { flex: none; font-family: var(--mono); font-size: 0.56em; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.35em 0.8em; border-radius: 0.15em; white-space: nowrap; text-align: center; min-width: 8.4em; }
+  .s-known { background: var(--ink); color: var(--paper); }
+  .s-estimated { background: #dcdcc6; color: #4c4e33; }
+  .s-reported { background: #ecd9b4; color: #6e4e15; }
+  .s-missing { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 0.1em var(--line); }
+  .s-unverified { background: transparent; color: var(--accent-ink); box-shadow: inset 0 0 0 0.1em var(--accent); }
+
+  /* 1 · Cover */
+  .cover-grid {
+    position: absolute; inset: 0; opacity: 0.35; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48.5'%3E%3Cpath d='M14 0h28l14 24.25-14 24.25H14L0 24.25z' fill='none' stroke='%234a443a'/%3E%3C/svg%3E");
+    background-size: 2.6em auto;
+    mask-image: radial-gradient(circle at 72% 50%, #000 0, transparent 60%);
+  }
+  .cover-top { display: flex; align-items: center; gap: 0.6em; color: var(--on-deep); font-family: var(--serif); font-size: 1.3em; position: relative; }
+  .cover-top :global(svg) { width: 1.8em; height: 1.8em; }
+  .cover-bottom { margin-top: auto; position: relative; max-width: 27em; padding-bottom: 0.6em; }
+  .cover-title { color: var(--on-deep); font-family: var(--display); font-weight: 400; font-size: 3.5em; letter-spacing: -0.02em; line-height: 1.02; }
+  .cover-title span { color: #e0a98a; font-style: italic; }
+  :global(.cover-map) { position: absolute; right: 6.5em; top: 2.4em; width: 19em; }
+  .cover-tab { position: absolute; right: 0; top: 16%; bottom: 20%; width: 0.5em; background: var(--accent); border-radius: 0; }
+
+  /* 2 · Problem */
+  .why { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2em; position: relative; }
+  .why-text { padding: 1.3em 2.2em 7em; min-height: 0; }
+  .why-text .h2 { font-size: 1.85em; }
+  .why-text .lede { margin-top: 0.5em; font-size: 0.8em; line-height: 1.45; }
+  .why-text .body { font-size: 0.8em; margin-top: 0.5em; line-height: 1.45; }
+  .why-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; margin-top: 0.6em; }
+  .why-stats .stat-value { font-size: 2em; font-family: var(--display); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 1; }
+  .why-stats .stat-label { font-size: 0.86em; font-weight: 600; color: var(--ink); margin-top: 0.2em; }
+  .why-stats .small { font-size: 0.68em; line-height: 1.4; }
+  .why-photo { border-radius: 0.25em; overflow: hidden; position: relative; }
+  .why-photo :global(img) { position: absolute; inset: 0; }
+  .why-proof { position: absolute; left: 0; width: 32em; bottom: 1.2em; padding: 1em 1.6em; }
+  .why-proof p { font-size: 0.78em; }
+
+  /* 3 · Product */
+  .prod { flex: 1; display: grid; grid-template-columns: 19em 1fr; gap: 2em; }
+  .prod-text { display: flex; flex-direction: column; }
+  .prod-text .h2 { font-size: 1.75em; }
+  .prod-text .lede { margin-top: 1.1em; }
+  .prod-steps { margin-top: 1.2em; display: grid; gap: 0.7em; counter-reset: s; }
+  .prod-steps li { position: relative; padding-left: 2.2em; font-size: 0.8em; line-height: 1.45; counter-increment: s; }
+  .prod-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 0.08em var(--accent); color: var(--accent-ink); font-family: var(--serif); font-weight: 500; display: grid; place-items: center; font-size: 0.9em; }
+  .prod-steps b { color: var(--ink); }
+
+  /* 4 · Connect */
+  .conn { flex: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.6em; margin-top: 1.2em; }
+  .pillars { display: grid; gap: 0.9em; }
+  .pillars li { display: grid; grid-template-columns: 2.4em 1fr; gap: 0.7em; align-items: start; }
+  .pillars .tile-icon { width: 2.4em; height: 2.4em; margin: 0; background: none; place-items: start center; }
+  .pillars .tile-icon :global(svg) { width: 2.2em; height: 2.2em; }
+  .pillars .small { font-size: 0.76em; }
+  .compare { margin-top: 1.2em; display: grid; gap: 0.35em; font-size: 0.76em; }
+  .compare p { padding: 0.45em 0.9em; border-radius: 0.25em; background: var(--panel); }
+  .compare b { color: var(--ink); }
+  .compare .us { background: var(--deep); color: var(--on-deep); }
+  .compare .us b { color: #e0a98a; }
+  .kg { padding: 1.2em; display: flex; flex-direction: column; gap: 0.6em; justify-content: center; }
+
+  /* 5 · Trust */
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; margin-top: 0.8em; flex: 1; min-height: 0; margin-bottom: 0.9em; }
+  .trust-col { padding: 1.1em 1.5em; display: flex; flex-direction: column; }
+  .trust-col ul, .trust-col ol { flex: 1; align-content: space-evenly; }
+  .trust-col .h3 { font-size: 0.86em; }
+  .epi { display: grid; gap: 0.55em; }
+  .epi li { display: flex; gap: 0.9em; align-items: center; }
+  .epi .small { font-size: 0.7em; line-height: 1.35; }
+  .epi .status { background: none; box-shadow: none; color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 0.8em; letter-spacing: 0; text-transform: none; text-align: left; min-width: 6.2em; padding: 0; }
+  .loop { display: grid; gap: 0.55em; }
+  .loop li { display: flex; gap: 0.8em; align-items: center; }
+  .loop-n { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; box-shadow: inset 0 0 0 0.08em var(--ink); color: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-weight: 500; font-size: 0.8em; }
+  .loop b { color: var(--ink); font-size: 0.8em; }
+  .loop .small { font-size: 0.7em; line-height: 1.35; }
+  .trust-foot { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6em; align-items: end; }
+  .gates-title { font-size: 0.9em; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 0.6em; }
+  .gates-title span { width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--accent); color: var(--paper); display: grid; place-items: center; font-family: var(--serif); font-weight: 500; }
+  .gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5em; margin-top: 0.7em; }
+  .gates li { background: var(--panel); border-radius: 0.25em; padding: 0.6em 0.8em; display: flex; align-items: baseline; gap: 0.5em; }
+  .gates .h3 { font-size: 0.84em; }
+  .gate-n { font-family: var(--mono); font-size: 0.6em; color: var(--accent-ink); }
+  .princ { display: grid; gap: 0.25em; font-size: 0.6em; line-height: 1.35; }
+  .princ b { color: var(--ink); }
+
+  /* 6 · Start */
+  .start { display: grid; grid-template-columns: 1fr auto; gap: 1.6em; margin-top: 1.6em; align-items: start; }
+  .start-card { padding: 0; }
+  .start-card .inner { height: 100%; padding: 0.4em 0; background: none; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+  .start-big { font-size: 2.4em; font-family: var(--serif); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 0.95; }
+  .start-label { font-size: 0.8em; margin-top: 0.6em; max-width: 12em; padding-bottom: 0.9em; margin-bottom: 1.1em; }
+  .start-q { margin: 0 0 1.6em; font-size: 0.82em; line-height: 1.4; color: var(--ink); max-width: 28em; }
+  .mini-stats { display: flex; gap: 2.4em; margin-top: auto; }
+  .ms-v { font-size: 1.4em; font-family: var(--display); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 1; }
+  .ms-l { font-size: 0.66em; color: var(--muted); }
+  .start-card .src { margin-top: 1.2em; font-size: 0.5em; }
+  .start-photo { border-radius: 0.25em; overflow: hidden; position: relative; width: 15em; aspect-ratio: 4 / 5; }
+  .start-photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .seed-title { margin-top: 2em; font-weight: 600; color: var(--ink); font-size: 0.9em; }
+  .seed { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; column-gap: 1.4em; row-gap: 0; margin-top: 1.2em; }
+  .seed li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .seed .h3 { align-self: end; }
+  .seed .h3 { font-size: 0.92em; padding-bottom: 0.5em; border-bottom: 0.08em solid var(--ink); margin-bottom: 0.6em; }
+  .seed .small { font-size: 0.7em; line-height: 1.5; }
+
+  /* 7 · Already working */
+  .how { flex: 1; position: relative; overflow: hidden; padding: 1.4em 2em; }
+  .how .h2 { font-size: 1.75em; }
+  .how .lede { max-width: 40em; font-size: 0.74em; margin-top: 0.6em; }
+  .how-inner { margin-top: 1.4em; margin-right: 12em; padding: 0; background: none; border: 0; border-radius: 0; position: relative; z-index: 2; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4em; }
+  .tile-icon { width: 2.4em; height: 2.4em; margin-bottom: 0.4em; background: none; place-items: center start; }
+  .tile-icon :global(svg) { width: 1.9em; height: 1.9em; }
+  .tile .h3 { font-size: 0.95em; }
+  .tile .small { font-size: 0.62em; line-height: 1.4; }
+  .built { margin-top: 0.9em; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em 1.4em; }
+  .built li { position: relative; padding-left: 1.4em; font-size: 0.62em; line-height: 1.4; }
+  .built li::before { content: ""; position: absolute; left: 0.3em; top: 0.55em; width: 0.38em; height: 0.38em; border-radius: 50%; background: var(--ink); }
+  .how-cutout { position: absolute; right: -1em; bottom: 0; width: 15.5em; z-index: 1; }
+
+  /* 8 · Who it serves */
+  .community { flex: 1; padding: 1.8em 2em; display: flex; flex-direction: column; }
+  .people { margin-top: 1em; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1em 1.6em; padding: 1.2em 1.6em; align-content: start; }
+  .people li { display: grid; grid-template-columns: 6em 1fr; gap: 0.9em; align-items: center; }
+  .people :global(.person-img) { width: 6em; height: 6em; object-fit: cover; border-radius: 0.25em; }
+  .people .h3 { font-size: 0.95em; padding-bottom: 0.35em; border-bottom: 0.08em solid var(--ink); margin-bottom: 0.35em; }
+  .people .small { font-size: 0.72em; line-height: 1.4; }
+  .helpers { margin-top: 0.6em; padding: 0 1.6em; }
+  .helpers li { grid-template-columns: 3.6em 1fr; }
+  .helpers :global(.person-img) { width: 3.6em; height: 3.6em; }
+  .helpers .h3 { font-size: 0.8em; border: 0; padding: 0; margin-bottom: 0.15em; }
+  .helpers .small { font-size: 0.66em; }
+
+  /* 9 · Roadmap */
+  .road { flex: 1; position: relative; overflow: hidden; padding: 1.4em 2em; display: flex; flex-direction: column; }
+  .road .h2 { font-size: 1.75em; }
+  .road-lede { max-width: 40em; font-size: 0.74em; margin-top: 0.6em; }
+  .phases { margin-top: 0.9em; margin-right: 11em; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; position: relative; z-index: 2; }
+  .phases li { background: var(--paper); border-radius: 0.25em; padding: 0.8em 0.9em; }
+  .phases li.is-now { box-shadow: inset 0 0 0 0.1em var(--accent); }
+  .phases .h3 { font-size: 0.8em; margin-bottom: 0.35em; }
+  .phases .small { font-size: 0.58em; line-height: 1.38; }
+  .phases .small b { color: var(--ink); }
+  .later { margin-top: 1.2em; margin-right: 11em; padding: 0; background: none; border: 0; border-radius: 0; position: relative; z-index: 2; }
+  .later .h3 { font-size: 0.8em; }
+  .later-list { display: flex; flex-wrap: wrap; gap: 0.35em; margin-top: 0.5em; }
+  .later-list li { font-size: 0.6em; padding: 0.25em 0.8em; border-radius: 0.15em; background: var(--panel); color: var(--ink); }
+  .later-note { margin-top: 0.5em; font-size: 0.6em; color: var(--muted); }
+  .products-cutout { position: absolute; right: -1em; bottom: 0; width: 14em; z-index: 1; }
+
+
+  /* 11 · Funding */
+  .who { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.4em; }
+  .who .h2 { font-size: 1.65em; }
+  .fund-lede { font-size: 0.7em; margin-top: 0.5em; }
+  .fund { margin-top: 0.9em; display: grid; grid-template-columns: 1fr 1fr; gap: 1em 1.6em; }
+  .fund li { display: flex; gap: 0.8em; align-items: flex-start; }
+  .fund-n { font-family: var(--mono); font-size: 0.7em; color: var(--accent-ink); padding-top: 0.25em; }
+  .fund .h3 { font-size: 0.8em; margin-bottom: 0.25em; }
+  .fund .small { font-size: 0.6em; line-height: 1.4; }
+  .who > div:first-child { display: flex; flex-direction: column; }
+  .data-from { margin-top: auto; padding: 0.9em 1.2em; }
+  .data-from .eyebrow { margin-bottom: 0.4em; }
+  .data-from .eyebrow::before { display: none; }
+  .data-from .small { font-size: 0.6em; line-height: 1.4; }
+  .data-from .small + .small { margin-top: 0.4em; }
+  .data-from .small b { color: var(--ink); }
+  .ask-col { display: flex; flex-direction: column; gap: 1em; }
+  .ask-photo { flex: 1; border-radius: 0.25em; overflow: hidden; position: relative; min-height: 6em; }
+  .ask-photo :global(img) { position: absolute; inset: 0; }
+  .cta { background: var(--accent); border-radius: 0.25em; padding: 1.2em 1.6em; color: var(--paper); }
+  .cta-h { font-family: var(--serif); font-size: 1.3em; font-weight: 400; letter-spacing: -0.01em; line-height: 1.1; }
+  .cta .small { margin-top: 0.5em; font-size: 0.64em; line-height: 1.45; }
+  .cta-contact { margin-top: 1.1em; padding-top: 0.8em; border-top: 0.06em solid color-mix(in srgb, var(--paper) 45%, transparent); }
+  .cta-contact-l { font-family: var(--mono); font-size: 0.55em; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+  .cta-mail { display: inline-block; margin-top: 0.25em; font-family: var(--serif); font-size: 1em; color: var(--paper); text-decoration: none; border-bottom: 0.06em solid currentColor; }
+  .cta-btns { display: flex; gap: 0.6em; margin-top: 1em; flex-wrap: wrap; }
+
+  /* 12 · Back cover */
+  .back-grid { mask-image: radial-gradient(circle at 30% 30%, #000 0, transparent 60%); }
+  .back-tag { margin-top: auto; color: var(--on-deep); font-family: var(--display); font-size: 3.2em; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; position: relative; max-width: 11em; }
+  .back-links { margin-top: 1.2em; display: grid; gap: 0.4em; position: relative; }
+  .back-links a { color: #e0a98a; text-underline-offset: 0.25em; }
+  .back-legal { margin-top: 1.6em; display: grid; gap: 0.3em; font-size: 0.66em; color: var(--on-deep-muted); position: relative; max-width: 50em; }
+</style>

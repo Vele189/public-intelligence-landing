@@ -1,0 +1,41 @@
+{
+  "source_id": "cct_wards_2026",
+  "fetch_ts": "20261206T194554Z",
+  "fetched_at": "2026-12-06T19:45:54+00:00",
+  "connector_version": "arcgis_rest@0.1.0",
+  "request": {
+    "url": "https://esapqa.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_5/FeatureServer/6",
+    "params": {
+      "where": "1=1",
+      "mode": "full"
+    }
+  },
+  "files": [
+    {
+      "path": "f4a12d5a76f57de21c105fde943fa6175eac46be686d2eeee156a8c131f7b433.geojson",
+      "sha256": "f4a12d5a76f57de21c105fde943fa6175eac46be686d2eeee156a8c131f7b433",
+      "bytes": 2280576,
+      "url": "https://esapqa.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_5/FeatureServer/6/query?where=1%3D1&outFields=%2A&orderByFields=OBJECTID+ASC&resultRecordCount=10000&returnGeometry=true&f=geojson&outSR=4326",
+      "http_status": 200,
+      "rows": 118
+    }
+  ],
+  "rows": 118,
+  "content_sha256": "561f778ed519a9f86d56fd8168abcad485452a438bc4e7dc2759655dfe5a087b",
+  "unchanged": false,
+  "previous_fetch_ts": null,
+  "watermark": null,
+  "licence_snapshot": "City of Cape Town open data terms of use (https://www.capetown.gov.za/General/Terms-of-use-open-data)",
+  "metadata": {
+    "layer_name": "Ward",
+    "layer_fields": [
+      "OBJECTID",
+      "WARD_NAME",
+      "WARD_YEAR",
+      "Shape__Area",
+      "Shape__Length"
+    ],
+    "max_record_count": 10000,
+    "edit_info": null
+  }
+}

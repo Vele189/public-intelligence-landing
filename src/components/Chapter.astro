@@ -1,0 +1,58 @@
+---
+// Left-hand chapter page: number, title, one line, and a photograph running into the spine.
+// variant "bleed" puts the title over a full-page photograph.
+import Page from "./Page.astro";
+import Photo from "./Photo.astro";
+
+interface Props { n: number; total: number; num: number; title: string; line: string; photo: string; alt: string; variant?: "split" | "bleed"; pos?: string }
+const { n, total, num, title, line, photo, alt, variant = "split", pos = "50% 50%" } = Astro.props;
+const label = String(num).padStart(2, "0");
+---
+<Page n={n} total={total} title={`Chapter ${label}: ${title}`} tone="bleed" folio={false}>
+  {variant === "split" ? (
+    <div class="chap">
+      <div class="chap-text">
+        <p class="chap-kicker">Chapter</p>
+        <p class="chap-n">{label}</p>
+        <h2 class="chap-title">{title}</h2>
+        <p class="chap-line">{line}</p>
+        <p class="chap-folio">{String(n).padStart(2, "0")}</p>
+      </div>
+      <div class="chap-photo" style={`--pos: ${pos}`}>
+        <Photo name={photo} alt={alt} width={900} class="cover-img" />
+      </div>
+    </div>
+  ) : (
+    <div class="chap-bleed" style={`--pos: ${pos}`}>
+      <Photo name={photo} alt={alt} width={1400} class="cover-img" />
+      <div class="chap-shade"></div>
+      <div class="chap-text chap-on-photo">
+        <p class="chap-kicker">Chapter</p>
+        <p class="chap-n">{label}</p>
+        <h2 class="chap-title">{title}</h2>
+        <p class="chap-line">{line}</p>
+        <p class="chap-folio">{String(n).padStart(2, "0")}</p>
+      </div>
+    </div>
+  )}
+</Page>
+
+<style>
+  .chap { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.08fr; }
+  .chap-text { position: relative; padding: 2.6em 2.4em 2.2em 3em; display: flex; flex-direction: column; }
+  .chap-kicker { font-family: var(--mono); font-size: 0.66em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+  .chap-n { font-family: var(--display); font-weight: 400; font-size: 7.5em; line-height: 0.9; color: var(--ink); margin-top: 0.08em; letter-spacing: -0.02em; }
+  .chap-title { margin-top: auto; font-family: var(--display); font-weight: 400; font-size: 3.3em; line-height: 1; color: var(--ink); letter-spacing: -0.01em; }
+  .chap-line { margin-top: 0.6em; font-family: var(--serif); font-style: italic; font-size: 1.3em; line-height: 1.3; color: var(--text); max-width: 15em; padding-top: 0.6em; border-top: 0.05em solid var(--ink); }
+  .chap-folio { margin-top: 2.4em; font-family: var(--mono); font-size: 0.62em; color: var(--muted); letter-spacing: 0.04em; }
+  .chap-photo { position: relative; overflow: hidden; }
+  .chap-photo :global(img), .chap-bleed :global(img) { position: absolute; inset: 0; object-position: var(--pos); }
+
+  .chap-bleed { position: absolute; inset: 0; }
+  .chap-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(31,28,24,.88), rgba(31,28,24,.55) 40%, rgba(31,28,24,.05) 75%); }
+  .chap-on-photo { position: absolute; inset: 0; max-width: 30em; }
+  .chap-on-photo .chap-kicker { color: var(--ochre); }
+  .chap-on-photo .chap-n, .chap-on-photo .chap-title { color: var(--on-deep); }
+  .chap-on-photo .chap-line { color: #e0a98a; border-color: var(--on-deep-muted); }
+  .chap-on-photo .chap-folio { color: var(--on-deep-muted); }
+</style>

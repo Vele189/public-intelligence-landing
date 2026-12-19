@@ -1,0 +1,157 @@
+---
+// Exploded view of a result page: the question, then the charts that answer it, tilted and
+// pulled apart. An illustration, not real findings (the back cover says so). Charts carry no
+// axis values on purpose, and no chart ranks wards (see the "No league tables" principle).
+import { demo } from "../data/content";
+
+// Illustrative series, 12 months. x runs 0 to 100, y 0 (top) to 60 (bottom).
+const ward = "0,46 9,42 18,44 27,38 36,41 45,35 54,37 63,30 72,33 81,26 90,28 100,20";
+const city = "0,54 9,53 18,54 27,52 36,53 45,51 54,52 63,50 72,51 81,49 90,50 100,48";
+// Expected range: an upper and lower edge, with the observed line moving inside and above it.
+const bandTop = [30, 31, 29, 30, 28, 29, 27, 28, 26, 27, 25, 26];
+const bandLow = [48, 49, 47, 48, 46, 47, 45, 46, 44, 45, 43, 44];
+const seen = [40, 37, 41, 35, 38, 31, 34, 24, 30, 21, 27, 19];
+const xs = bandTop.map((_, i) => (i * 100) / 11);
+const band = `M${xs.map((x, i) => `${x},${bandTop[i]}`).join(" L")} L${xs.map((x, i) => `${x},${bandLow[i]}`).reverse().join(" L")} Z`;
+const seenPts = xs.map((x, i) => `${x},${seen[i]}`).join(" ");
+// Reports by month: bar heights as a share of the chart height.
+const bars = [0.42, 0.38, 0.47, 0.4, 0.52, 0.45, 0.58, 0.5, 0.63, 0.55, 0.7, 0.66];
+// Small multiples: three kinds of water fault.
+const kinds = [
+  { t: "No water", pts: "0,22 10,20 20,23 30,18 40,19 50,15 60,17 70,12 80,14 90,9 100,10" },
+  { t: "Burst pipes", pts: "0,14 10,16 20,13 30,15 40,12 50,14 60,11 70,13 80,10 90,12 100,9" },
+  { t: "Leaks", pts: "0,18 10,17 20,19 30,16 40,18 50,17 60,15 70,16 80,14 90,15 100,13" },
+];
+const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+---
+<figure class="xv" aria-label="Illustration: a question and the charts that answer it, for 'Is water in Khayelitsha getting worse?'">
+  <div class="xv-stack">
+    <!-- The question -->
+    <div class="xl xl-q">
+      <svg class="xq-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+      <span class="xq">{demo.query}</span>
+      <span class="xm">1</span>
+    </div>
+
+    <!-- Main trend -->
+    <div class="xl xl-c">
+      <p class="xh">Water fault reports per 1,000 residents</p>
+      <p class="xsub">Khayelitsha wards against the city, last 12 months</p>
+      <svg class="xchart xchart-main" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+        {[15, 30, 45].map((y) => (<path d={`M0 ${y}H100`} class="xc-grid" />))}
+        <path d="M0 59.5H100" class="xc-base" />
+        <path d={`M${ward.replaceAll(" ", " L")} L100 60 L0 60Z`} class="xc-fill" />
+        <polyline points={city} class="xc-city" />
+        <polyline points={ward} class="xc-ward" />
+        <circle cx="100" cy="20" r="1.6" class="xc-dot" />
+      </svg>
+      <p class="xmonths">{months.map((m) => (<span>{m}</span>))}</p>
+      <p class="xkey"><span class="k-ward"></span>Khayelitsha wards <span class="k-city"></span>City average</p>
+      <span class="xm">3</span>
+    </div>
+
+    <!-- Expected range + reports by month -->
+    <div class="xl-pair">
+      <div class="xl">
+        <p class="xh">Against its own expected range</p>
+        <p class="xsub">One ward, compared with itself</p>
+        <svg class="xchart" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 59.5H100" class="xc-base" />
+          <path d={band} class="xc-band" />
+          <polyline points={seenPts} class="xc-ward" />
+        </svg>
+        <p class="xkey"><span class="k-band"></span>Expected range <span class="k-ward"></span>Reported</p>
+      </div>
+      <div class="xl">
+        <p class="xh">Reports by month</p>
+        <p class="xsub">All water faults</p>
+        <svg class="xchart" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 59.5H100" class="xc-base" />
+          {bars.map((h, i) => (<rect x={i * 8.4 + 0.6} y={60 - h * 60} width="6" height={h * 60} class:list={["xc-bar", i === bars.length - 1 && "last"]} />))}
+        </svg>
+        <p class="xmonths">{months.map((m) => (<span>{m}</span>))}</p>
+      </div>
+    </div>
+
+    <!-- Small multiples -->
+    <div class="xl xl-m">
+      {kinds.map((k) => (
+        <div class="xsm">
+          <p class="xsm-t">{k.t}</p>
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 29.5H100" class="xc-base" />
+            <polyline points={k.pts} class="xc-ward thin" />
+          </svg>
+        </div>
+      ))}
+    </div>
+  </div>
+</figure>
+
+<style>
+  .xv { margin: 0; height: 100%; display: grid; place-items: center; font-family: var(--ui); }
+  .xv-stack {
+    width: 27.5em; display: flex; flex-direction: column; gap: 1.35em;
+    /* A flat (2D) tilt: 3D transforms break clipping in the magnifier and in some PDF printers */
+    transform: rotate(-4deg) skewX(9deg) scaleY(0.86);
+  }
+
+  /* A layer: a sheet of slightly lighter paper with a soft shadow beneath */
+  .xl {
+    position: relative; background: #f9f6ef; border: 0.06em solid var(--line); border-radius: 0.45em;
+    padding: 0.7em 0.9em;
+    box-shadow: 0 0.1em 0 rgba(31,28,24,.10), 0 1.6em 1.6em -1.1em rgba(31,28,24,.38);
+  }
+  /* Dashed guides down to the next layer */
+  .xl-q::after, .xl-c::after, .xl-pair::after,
+  .xl-q::before, .xl-c::before, .xl-pair::before {
+    content: ""; position: absolute; top: 100%; height: 1.35em; border-left: 0.07em dashed #a89c88;
+  }
+  .xl-q::before, .xl-c::before, .xl-pair::before { left: 1.4em; }
+  .xl-q::after, .xl-c::after, .xl-pair::after { right: 1.4em; }
+  .xl-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; }
+
+  /* Step markers, matching the numbered steps beside the view */
+  .xm {
+    position: absolute; right: -2.3em; top: 50%; transform: translateY(-50%);
+    width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 0.62em; color: var(--accent-ink); background: var(--paper);
+    box-shadow: inset 0 0 0 0.1em var(--accent);
+  }
+  .xm::before { content: ""; position: absolute; right: 100%; top: 50%; width: 1.1em; border-top: 0.1em solid var(--accent); }
+  .xl-c > .xm { top: 1.6em; }
+
+  /* The question */
+  .xl-q { display: flex; align-items: center; gap: 0.6em; border-color: var(--ink); padding: 0.6em 0.9em; }
+  .xq-icon { width: 1.05em; height: 1.05em; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; flex: none; }
+  .xq { font-family: var(--serif); font-style: italic; font-size: 0.95em; color: var(--ink); }
+
+  /* Chart text */
+  .xh { font-family: var(--serif); font-weight: 700; font-size: 0.58em; color: var(--ink); }
+  .xsub { font-size: 0.4em; color: var(--muted); margin-top: 0.1em; }
+  .xkey { display: flex; align-items: center; gap: 0.5em; margin-top: 0.3em; font-size: 0.38em; color: var(--muted); }
+  .xkey span { display: inline-block; width: 1.4em; height: 0; border-top: 0.16em solid var(--accent-ink); }
+  .xkey span:not(:first-child) { margin-left: 0.8em; }
+  .xkey .k-city { border-top: 0.16em dashed #a89c88; }
+  .xkey .k-band { height: 0.7em; border: 0; background: rgba(164,71,42,.16); }
+  .xmonths { display: flex; justify-content: space-between; margin-top: 0.2em; font-family: var(--mono); font-size: 0.32em; color: var(--muted); }
+
+  /* Chart marks */
+  .xchart { display: block; width: 100%; height: 3.6em; margin-top: 0.45em; overflow: visible; }
+  .xchart-main { height: 5.2em; }
+  .xc-grid { stroke: var(--line); stroke-width: 0.5; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+  .xc-base { stroke: #b7ab96; stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+  .xc-fill { fill: var(--accent); opacity: 0.08; }
+  .xc-ward { fill: none; stroke: var(--accent-ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .xc-ward.thin { stroke-width: 1.2; }
+  .xc-city { fill: none; stroke: #a89c88; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 3 2; }
+  .xc-dot { fill: var(--accent-ink); }
+  .xc-band { fill: var(--accent); opacity: 0.16; }
+  .xc-bar { fill: #cdbfa6; }
+  .xc-bar.last { fill: var(--accent-ink); }
+
+  /* Small multiples */
+  .xl-m { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; padding: 0.6em 0.9em; }
+  .xsm-t { font-size: 0.42em; font-weight: 600; color: var(--ink); }
+  .xsm svg { display: block; width: 100%; height: 1.5em; margin-top: 0.25em; overflow: visible; }
+</style>

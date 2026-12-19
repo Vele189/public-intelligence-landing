@@ -1,0 +1,19 @@
+---
+// One A4 page of the fact sheet. In flipbook mode page-flip turns these; in PDF mode they stack.
+interface Props { n: number; total: number; title: string; tone?: "light" | "dark" | "bleed"; hard?: boolean; folio?: boolean }
+const { n, total, title, tone = "light", hard = false, folio = true } = Astro.props;
+// In an open book, even pages sit on the left of the spine and odd pages on the right.
+const side = n % 2 === 0 ? "left" : "right";
+---
+<section class:list={["page", `side-${side}`]} id={`page-${n}`} data-density={hard ? "hard" : "soft"} aria-label={`Page ${n} of ${total}: ${title}`}>
+  <div class:list={["pg", tone === "dark" && "pg-dark", tone === "bleed" && "pg-bleed"]}>
+    <slot />
+    {folio && (
+      <div class="folio">
+        <span>{String(n).padStart(2, "0")}</span>
+        <b>Public Intelligence</b>
+      </div>
+    )}
+  </div>
+  <div class="gutter" aria-hidden="true"></div>
+</section>
