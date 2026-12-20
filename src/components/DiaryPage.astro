@@ -1,0 +1,25 @@
+---
+// One A5 portrait page of the sketch diary. Sized in em like the fact sheet: 1em is a fixed
+// share of the page width (see .dpg in diary.css), so a page looks the same at any size.
+interface Props {
+  n: number;
+  total: number;
+  title: string;
+  tone?: "paper" | "cover" | "endpaper";
+  hard?: boolean;
+  /** Small handwritten tag top outer corner, e.g. "Entry 03". */
+  entry?: string;
+  folio?: boolean;
+}
+const { n, total, title, tone = "paper", hard = false, entry, folio = true } = Astro.props;
+// In an open book, even pages sit on the left of the spine and odd pages on the right.
+const side = n % 2 === 0 ? "left" : "right";
+---
+<section class:list={["page", "dpage", `side-${side}`]} id={`page-${n}`} data-density={hard ? "hard" : "soft"} aria-label={`Page ${n} of ${total}: ${title}`}>
+  <div class:list={["dpg", `dpg-${tone}`]}>
+    {entry && <p class="d-entry">{entry}</p>}
+    <slot />
+    {folio && <p class="d-folio">{n}</p>}
+  </div>
+  <div class="gutter" aria-hidden="true"></div>
+</section>

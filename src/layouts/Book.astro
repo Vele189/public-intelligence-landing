@@ -1,0 +1,259 @@
+---
+// A book shown as a page-turning flipbook on laptops and desktops, a scrolling PDF view
+// (?view=pdf, also used to print), and a "bigger screens" notice on small windows.
+// Pages go in the slot: each one a .page element (see Page.astro, DiaryPage.astro).
+import "../styles/global.css";
+import { Mark } from "../data/mark";
+
+interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  total: number;
+  /** One page's size in px for page-flip; only the ratio matters. */
+  pageW: number;
+  pageH: number;
+  /** Printed sheet, e.g. "A4 landscape", with its width and height. */
+  print: { size: string; w: string; h: string };
+  pdfName: string;
+  pdfMax?: number;
+  toolsLabel?: string;
+}
+const { title, description, ogTitle, total, pageW, pageH, print, pdfName, pdfMax = 1100, toolsLabel = "Book tools" } = Astro.props;
+const printCss = `@page { size: ${print.size}; margin: 0; } :root { --print-w: ${print.w}; --print-h: ${print.h}; }`;
+---
+<!doctype html>
+<html lang="en-ZA" style={`--spread: ${(2 * pageW) / pageH}; --pdf-max: ${pdfMax}px`}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={ogTitle ?? title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#23201b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>
+    // Pick the view before first paint. Laptops and desktops only: the flipbook needs a window at
+    // least 900 x 560 to show an open spread. Smaller windows get a "bigger screens" notice.
+    // ?view=pdf (also what printing uses) or ?view=flip overrides.
+    (function () {
+      var v = new URLSearchParams(location.search).get("view");
+      var wide = matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
+      document.documentElement.dataset.mode = v === "pdf" || v === "flip" ? v : wide ? "flip" : "small";
+    })();
+  </script>
+</head>
+<body>
+  <!-- Small windows and phones: the book does not fit, so say so -->
+  <div class="too-small" role="note">
+    <Fragment set:html={Mark} />
+    <p class="too-small-title">We are better on bigger screens</p>
+    <p class="too-small-sub">Open this fact sheet on a laptop or desktop, or make the window larger.</p>
+  </div>
+
+  <!-- Flipbook chrome (desktop): small tool box top right, progress bar -->
+  <div class="tools" role="toolbar" aria-label={toolsLabel}>
+    <button type="button" id="t-lens" aria-label="Magnifier: enlarge text under the pointer" aria-pressed="true" data-tip="Magnifier">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/><path d="M7 8.5h6M7 11.5h4" stroke-width="1.4"/><path class="off" d="M20 3.5 3.5 20"/></svg>
+    </button>
+    <button type="button" id="t-zoom" aria-label="Zoom" aria-pressed="false" data-tip="Zoom in">
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/><path class="off" d="M20 3.5 3.5 20"/></svg>
+    </button>
+    <button type="button" id="t-full" aria-label="Full screen" data-tip="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+    <button type="button" id="t-sound" aria-label="Page sound" aria-pressed="true" data-tip="Page sound">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+    <button type="button" data-print aria-label="Save as PDF" data-tip="Save as PDF">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    </button>
+  </div>
+  <!-- Back to the shelf with both books -->
+  <a class="to-shelf" href="/" aria-label="Back to the shelf">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h4v15H4zM10 4.5h4v15h-4zM16.2 5.2l3.8-1 3.4 13.7-3.8 1z" transform="translate(-1.2 0)"/><path d="M2 20.5h20"/></svg>
+    <span>Shelf</span>
+  </a>
+  <!-- Magnifier (flipbook, mouse only): a copy of the page under the pointer, drawn at 2x -->
+  <div class="loupe" id="loupe" aria-hidden="true"><div class="loupe-in" id="loupe-in"></div></div>
+
+  <!-- PDF chrome (?view=pdf) -->
+  <header class="pdf-bar">
+    <span class="pdf-file"><Fragment set:html={Mark} /><span>{pdfName}</span></span>
+    <span class="pdf-count" aria-live="polite"><span id="pdf-n">1</span> / {total}</span>
+    <button type="button" class="pdf-btn" data-print aria-label="Save as PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+    </button>
+  </header>
+  <!-- Shared SVG definitions (filters, patterns) a book may need -->
+  <slot name="defs" />
+
+  <main class="stage">
+    <div id="book-wrap">
+      <div class="edge edge-l" aria-hidden="true"></div>
+      <div class="edge edge-r" aria-hidden="true"></div>
+      <div class="spine" aria-hidden="true"></div>
+      <div id="book" data-w={pageW} data-h={pageH}>
+        <slot />
+      </div>
+      <button type="button" class="corner corner-prev" id="prev" aria-label="Previous page">
+        <svg viewBox="0 0 24 24"><path d="m12 5.5-6.5 6.5 6.5 6.5M18.5 5.5 12 12l6.5 6.5"/></svg>
+      </button>
+      <button type="button" class="corner corner-next" id="next" aria-label="Next page">
+        <svg viewBox="0 0 24 24"><path d="m5.5 5.5 6.5 6.5-6.5 6.5M12 5.5l6.5 6.5-6.5 6.5"/></svg>
+      </button>
+    </div>
+    <div class="progress" id="progress" role="slider" aria-label="Page" aria-valuemin="1" aria-valuemax={total} aria-valuenow="1" tabindex="0">
+      <div class="progress-thumb" id="progress-thumb"></div>
+    </div>
+  </main>
+
+  <script>
+    import "../scripts/flipbook";
+  </script>
+  <style is:inline set:html={printCss}></style>
+</body>
+</html>
+
+<style>
+  /* ================= Flipbook mode (desktop) ================= */
+  :global(html[data-mode="flip"]) body { height: 100vh; overflow: hidden; background: #1b1915; }
+  :global(html[data-mode="flip"]) .pdf-bar { display: none; }
+  :global(html[data-mode="flip"]) .stage { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 66px 0 48px; }
+  /* Spread width = --spread (open book width / height) x the height left for it. */
+  :global(html[data-mode="flip"]) #book-wrap { position: relative; width: min(calc(100vw - 136px), calc((100vh - 124px) * var(--spread))); }
+  :global(html.zoomed[data-mode="flip"]) body { overflow: auto; }
+  :global(html.zoomed[data-mode="flip"]) .stage { height: auto; min-height: 100vh; justify-content: flex-start; align-items: flex-start; padding: 70px 60px 60px; width: max-content; }
+  :global(html.zoomed[data-mode="flip"]) #book-wrap { width: calc(100vw * 1.6); }
+  :global(html[data-mode="flip"]) #book:not(.ready) { visibility: hidden; }
+  :global(html[data-mode="flip"]) #book { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45)); }
+
+  /* Page-stack edges, like a real book's thickness */
+  .edge { position: absolute; top: 0.6%; bottom: 0.6%; width: 7px; z-index: 0; display: none; border-radius: 2px;
+    background: repeating-linear-gradient(90deg, #efe9dc 0 1px, #c9bfac 1px 2px); }
+  :global(html[data-mode="flip"]) .edge-l { display: block; left: -6px; }
+  :global(html[data-mode="flip"]) .edge-r { display: block; right: -6px; }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="cover"] .edge-l,
+  :global(html[data-mode="flip"]) #book-wrap[data-at="back"] .edge-r { display: none; }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="back"] .edge-l { left: -6px; }
+
+  /* Crease down the middle of an open spread */
+  .spine { display: none; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-1px); z-index: 15; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.55) 50%, rgba(0,0,0,.35)); }
+  :global(html[data-mode="flip"]) #book-wrap[data-at="open"] .spine { display: block; }
+  #book-wrap.turning .spine { display: none !important; }
+
+  .corner {
+    position: absolute; bottom: 8px; z-index: 20; width: 38px; height: 38px; border: 0; border-radius: 50%;
+    background: none; color: #fff; cursor: pointer; display: none; place-items: center; opacity: 0.85;
+  }
+  .corner:hover { opacity: 1; color: var(--ochre); }
+  .corner svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  :global(html[data-mode="flip"]) .corner { display: grid; }
+  .corner[hidden] { display: none !important; }
+  .corner-prev { left: -52px; }
+  .corner-next { right: -52px; }
+
+  .to-shelf {
+    position: fixed; top: 18px; left: 24px; z-index: 40; display: none; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px;
+    background: rgba(243, 238, 228, 0.94); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    color: var(--deep); text-decoration: none; font-family: var(--mono); font-size: 13px; letter-spacing: .06em;
+  }
+  .to-shelf:hover { background: var(--paper); }
+  .to-shelf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  :global(html[data-mode="flip"]) .to-shelf { display: flex; }
+  :global(html.zoomed) .to-shelf { display: none !important; }
+  .tools {
+    position: fixed; top: 18px; right: 24px; z-index: 40; display: none; gap: 2px; padding: 4px;
+    background: rgba(243, 238, 228, 0.94); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  }
+  :global(html[data-mode="flip"]) .tools { display: flex; }
+  .tools button { width: 40px; height: 36px; border: 0; background: none; border-radius: 6px; cursor: pointer; display: grid; place-items: center; color: var(--deep); }
+  .tools button:hover, .tools button[aria-pressed="true"]#t-zoom { background: var(--panel); }
+  .tools svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #t-sound .mute { display: none; }
+  /* Magnifier and zoom: a diagonal slash when off */
+  .tools .off { display: none; }
+  #t-lens[aria-pressed="false"] .off, #t-zoom[aria-pressed="false"] .off { display: inline; }
+  /* Tooltips under the tool buttons, on hover and keyboard focus */
+  .tools button { position: relative; }
+  .tools button[data-tip]::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 10px); left: 50%; transform: translate(-50%, -4px);
+    padding: 5px 9px; border-radius: 3px; background: var(--paper); color: var(--ink);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .12s ease, transform .12s ease;
+  }
+  .tools button[data-tip]::before {
+    content: ""; position: absolute; top: calc(100% + 5px); left: 50%; transform: translate(-50%, -4px);
+    border: 5px solid transparent; border-top: 0; border-bottom-color: var(--paper); opacity: 0; transition: opacity .12s ease, transform .12s ease;
+  }
+  .tools button:last-child[data-tip]::after { left: auto; right: -4px; transform: translateY(-4px); }
+  .tools button:hover::after, .tools button:hover::before,
+  .tools button:focus-visible::after, .tools button:focus-visible::before { opacity: 1; transform: translate(-50%, 0); transition-delay: .25s; }
+  .tools button:last-child:hover::after, .tools button:last-child:focus-visible::after { transform: none; }
+  .tools button[aria-pressed="true"]#t-lens { background: var(--panel); }
+
+  /* Magnifier lens */
+  .loupe {
+    position: fixed; left: 0; top: 0; z-index: 60; width: 290px; height: 290px; border-radius: 50%;
+    pointer-events: none; display: none; opacity: 0; transition: opacity .15s ease;
+  }
+  /* The rim: a separate ring, so the hard clip on the content below cannot cut it off */
+  .loupe::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(31,28,24,.55), 0 0 0 5px rgba(243,238,228,.9), 0 0 0 6px rgba(31,28,24,.25), 0 14px 30px rgba(0,0,0,.35); }
+  :global(html[data-mode="flip"]:not(.zoomed)) .loupe { display: block; }
+  .loupe:global(.on) { opacity: 1; }
+  .loupe-in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: var(--paper); }
+  .loupe-in :global(.loupe-page) { position: absolute; left: 0; top: 0; aspect-ratio: auto; transform-origin: 0 0; }
+  .loupe-in :global(.loupe-page .gutter) { display: none; }
+  /* A soft glass highlight over the copy */
+  .loupe::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.18), rgba(255,255,255,0) 45%), radial-gradient(circle, rgba(0,0,0,0) 70%, rgba(31,28,24,.12) 100%); }
+  #t-sound[aria-pressed="false"] .mute { display: inline; }
+  #t-sound[aria-pressed="false"] .wave { display: none; }
+
+
+  .progress { display: none; position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; width: min(560px, 50vw); height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); cursor: pointer; }
+  :global(html[data-mode="flip"]) .progress { display: block; }
+  :global(html.zoomed) .progress { display: none !important; }
+  .progress-thumb { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--ochre); transition: left .4s ease; }
+
+  /* ================= Small windows: notice only ================= */
+  .too-small { display: none; }
+  :global(html[data-mode="small"]) body { height: 100vh; overflow: hidden; background: #1b1915; }
+  :global(html[data-mode="small"]) .pdf-bar,
+  :global(html[data-mode="small"]) .stage { display: none; }
+  :global(html[data-mode="small"]) .too-small {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    height: 100vh; padding: 24px; text-align: center; color: var(--on-deep);
+  }
+  .too-small :global(svg) { width: 48px; height: 48px; margin-bottom: 6px; }
+  .too-small-title { font-family: var(--display); font-size: clamp(26px, 6vw, 38px); line-height: 1.15; letter-spacing: -0.01em; max-width: 14em; }
+  .too-small-sub { color: var(--on-deep-muted); font-size: 15px; line-height: 1.5; max-width: 26em; }
+
+  /* ================= PDF mode (?view=pdf, print) ================= */
+  :global(html[data-mode="pdf"]) body { background: #d9d2c4; }
+  :global(html[data-mode="pdf"]) #book { display: flex; flex-direction: column; gap: 12px; padding: 12px 8px 40px; max-width: var(--pdf-max); margin: 0 auto; }
+  :global(html[data-mode="pdf"] .page) { box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.12); scroll-margin-top: 60px; }
+
+  .pdf-bar {
+    position: sticky; top: 0; z-index: 30; height: 48px; padding: 0 8px 0 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--deep); color: var(--on-deep); font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+  }
+  .pdf-file { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .pdf-file :global(svg) { width: 20px; height: 20px; flex: none; }
+  .pdf-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pdf-count { font-family: var(--mono); background: #171511; padding: 4px 10px; border-radius: 4px; flex: none; }
+  .pdf-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+  .pdf-btn svg { width: 20px; height: 20px; }
+
+  @media print {
+    .pdf-bar, .tools, .progress, .corner, .edge { display: none !important; }
+    :global(html) body { background: #fff !important; }
+    #book { padding: 0 !important; gap: 0 !important; max-width: none !important; }
+    :global(.page) { width: var(--print-w); height: var(--print-h); aspect-ratio: auto; box-shadow: none !important; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>

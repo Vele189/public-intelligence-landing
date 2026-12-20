@@ -1,0 +1,486 @@
+---
+import Book from "../layouts/Book.astro";
+import { Mark } from "../data/mark";
+import Icon from "../components/Icon.astro";
+import Photo from "../components/Photo.astro";
+import Page from "../components/Page.astro";
+import FactSheetCover from "../components/covers/FactSheetCover.astro";
+import Chapter from "../components/Chapter.astro";
+import ExplodedView from "../components/ExplodedView.astro";
+import KnowledgeGraph from "../components/KnowledgeGraph.astro";
+import { site, sources, problemStats, demo, pillars, epistemic, verifyLoop, gates, principles, stats, seedTopics, steps, built, lenses, contributors, phases, laterTopics, fund } from "../data/content";
+
+const T = 20; // total pages: keep even, so the back cover closes the book. Each spread: chapter page left, content right.
+const year = new Date().getFullYear();
+---
+<Book
+  title={`${site.name} · Ask a question, get the evidence`}
+  ogTitle={`${site.name}: ${site.tagline}`}
+  description={site.description}
+  total={T}
+  pageW={842} pageH={595}
+  print={{ size: "A4 landscape", w: "297mm", h: "210mm" }}
+  pdfName="public-intelligence-fact-sheet.pdf"
+  toolsLabel="Fact sheet tools"
+>
+  <!-- Cover -->
+  <FactSheetCover total={T} />
+
+  <!-- Chapter 01 · The problem -->
+  <Chapter n={2} total={T} num={1} title="The problem" line="The data is public. The answers are not." photo="burst-pipe" alt="Water gushing from a burst pipe in a residential street" variant="split" pos="40% 50%" />
+
+  <!-- The problem -->
+  <Page n={3} total={T} title="The problem">
+    <div class="why">
+      <div class="panel why-text">
+        <h2 class="h2">Published is not the same as public</h2>
+        <p class="lede">South Africa produces and publishes vast amounts of public data. However, this information remains scattered across separate portals, PDFs and mapping services, each with its own formats, classification systems, inconsistencies and limitations.</p>
+        <p class="body small">Answering straightforward public questions objectively requires the ability to locate, interpret and contextualise evidence. Without accessible means to do so, residents, journalists and policymakers are left relying on fragmented information, personal experiences and competing narratives.</p>
+        <div class="why-stats">
+          {problemStats.map((s) => (
+            <div>
+              <p class="stat-value">{s.value}</p>
+              <p class="stat-label rule">{s.label}</p>
+              <p class="small">{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="why-photo"><Photo name="cape-flats-aerial" alt="Aerial view of a dense Cape Town neighbourhood divided by a main road" width={900} class="cover-img" /></div>
+      <div class="proof why-proof">
+        <p>In October 2026 residents logged <strong>17,633 water service requests</strong> with the City of Cape Town. Every one is public. Turning them into a fair answer is the hard part.</p>
+      </div>
+    </div>
+  </Page>
+
+  <!-- Chapter 02 · The product -->
+  <Chapter n={4} total={T} num={2} title="The product" line="Start with a question, not a dataset." photo="hands-on-map" alt="Hands resting on a large printed map" variant="split" pos="50% 50%" />
+
+  <!-- The product -->
+  <Page n={5} total={T} title="The product">
+    <div class="prod">
+      <div class="prod-text">
+        <h2 class="h2">Start with a question. We assemble the evidence.</h2>
+        <p class="lede small">Don't make people search through datasets, reports and disconnected public systems. Give them a way to investigate the questions that matter.</p>
+        <ol class="prod-steps">
+          <li><b>Ask.</b> Ask in plain language about a place, public service, institution or issue.</li>
+          <li><b>Resolve.</b> We identify the relevant geography, subject and timeframe, connecting your question to the appropriate sources of information.</li>
+          <li><b>Examine the evidence.</b> Every finding is contextualised, with claims distinguished as known, estimated, reported or uncertain.</li>
+          <li><b>Choose your perspective.</b> Explore the same evidence through different perspectives, whether you're a resident, journalist, policymaker, councillor or researcher.</li>
+        </ol>
+      </div>
+      <ExplodedView />
+    </div>
+  </Page>
+
+  <!-- Chapter 03 · How it works -->
+  <Chapter n={6} total={T} num={3} title="How it works" line="Scattered records, joined into one layer." photo="flat-lay" alt="Printed records, rulers and pens spread across a desk" variant="split" pos="35% 50%" />
+
+  <!-- How it connects -->
+  <Page n={7} total={T} title="How it connects">
+    <h2 class="h2">A unified layer for public intelligence.</h2>
+    <div class="conn">
+      <div class="conn-left">
+        <ul class="pillars">
+          {pillars.map((p) => (
+            <li>
+              <div class="tile-icon"><Icon name={p.icon} /></div>
+              <div><h3 class="h3">{p.title}</h3><p class="small">{p.text}</p></div>
+            </li>
+          ))}
+        </ul>
+        <div class="compare">
+          <p><b>Data portals provide access to datasets.</b> They leave the interpretation and discovery of relationships to the user.</p>
+          <p><b>Dashboards present predefined indicators.</b> They offer limited flexibility in investigating broader questions.</p>
+          <p class="us"><b>Public intelligence connects the two.</b> It brings together relevant evidence, establishes relationships and provides a structured basis for understanding public issues.</p>
+        </div>
+      </div>
+      <figure class="panel kg">
+        <KnowledgeGraph />
+      </figure>
+    </div>
+  </Page>
+
+  <!-- Chapter 04 · Trust -->
+  <Chapter n={8} total={T} num={4} title="Trust" line="Every claim says what kind of knowledge it is." photo="water-meter" alt="Close-up of an old municipal water meter" variant="split" pos="50% 50%" />
+
+  <!-- Trust -->
+  <Page n={9} total={T} title="Evidence you can check">
+    <h2 class="h2">Evidence with transparent provenance.</h2>
+    <div class="trust">
+      <div class="panel trust-col">
+        <h3 class="h3 rule">Every finding carries an explicit evidence classification.</h3>
+        <ul class="epi">
+          {epistemic.map((e) => (<li><span class:list={["status", `s-${e.status.toLowerCase()}`]}>{e.status}</span><p class="small">{e.text}</p></li>))}
+        </ul>
+      </div>
+      <div class="panel trust-col">
+        <h3 class="h3 rule">A progressive process of evidence verification.</h3>
+        <ol class="loop">
+          {verifyLoop.map((s, i) => (<li><span class="loop-n">{i + 1}</span><div><b>{s.title}</b><p class="small">{s.text}</p></div></li>))}
+        </ol>
+      </div>
+    </div>
+    <div class="trust-foot">
+      <div>
+        <p class="gates-title"><span>5</span> standards govern the release of information.</p>
+        <ol class="gates">
+          {gates.map((g, i) => (<li title={g.text}><span class="gate-n">{String(i + 1).padStart(2, "0")}</span><h4 class="h3">{g.title}</h4></li>))}
+        </ol>
+      </div>
+      <ul class="princ">
+        {principles.map((p) => (<li><b>{p.title}.</b> {p.text}</li>))}
+      </ul>
+    </div>
+  </Page>
+
+  <!-- Chapter 05 · Where we start -->
+  <Chapter n={10} total={T} num={5} title="Where we start" line="Cape Town first. Not Cape Town only." photo="cape-flats-wide" alt="Aerial view across the Cape Flats towards Table Mountain" variant="bleed" pos="50% 50%" />
+
+  <!-- Where we start -->
+  <Page n={11} total={T} title="Where we start: Cape Town">
+    <h2 class="h2">Initial geographic focus: Cape Town</h2>
+    <div class="start">
+      <div class="start-card">
+        <div class="inner">
+          <p class="start-big">Water and sanitation</p>
+          <p class="start-label rule">Primary research area</p>
+          <blockquote class="start-q">To what extent does water service reliability vary across Cape Town, how has it changed over time, and how effectively are reported service disruptions addressed by the municipality?</blockquote>
+          <div class="mini-stats">
+            {stats.map((s) => (<div><p class="ms-v">{s.value}</p><p class="ms-l">{s.label}</p></div>))}
+          </div>
+          <p class="src">Source: City of Cape Town open data.</p>
+        </div>
+      </div>
+      <div class="start-photo"><Photo name="communal-tap" alt="A woman fills a yellow water container at a communal tap" width={700} grey={false} class="cover-img" /></div>
+    </div>
+    <p class="seed-title">Establishing the initial evidence base</p>
+    <ul class="seed">
+      {seedTopics.map((t) => (
+        <li>
+          <h3 class="h3">{t.name}</h3>
+          <p class="small">{t.why}</p>
+        </li>
+      ))}
+    </ul>
+  </Page>
+
+  <!-- Chapter 06 · Already working -->
+  <Chapter n={12} total={T} num={6} title="Already working" line="Built and running on real City data." photo="standpipe" alt="A municipal standpipe on a wet street" variant="split" pos="50% 60%" />
+
+  <!-- Already working -->
+  <Page n={13} total={T} title="Already working">
+    <div class="panel how">
+      <h2 class="h2">An operational data infrastructure.</h2>
+      <p class="lede small">The underlying data infrastructure is operational and processes real public datasets from the City of Cape Town. Its collection, transformation and validation processes are documented, publicly accessible and supported by automated tests.</p>
+      <div class="inner how-inner">
+        <div class="tiles">
+          {steps.map((s) => (
+            <div class="tile">
+              <div class="tile-icon"><Icon name={s.icon} /></div>
+              <h3 class="h3 rule">{s.title}</h3>
+              <p class="small">{s.text}</p>
+            </div>
+          ))}
+        </div>
+        <ul class="built">
+          {built.map((b) => (<li><b>{b.k}:</b> {b.t}</li>))}
+        </ul>
+      </div>
+      <div class="how-cutout" aria-hidden="true"><Photo name="water-technician-cutout" alt="" width={700} /></div>
+    </div>
+  </Page>
+
+  <!-- Chapter 07 · Who it serves -->
+  <Chapter n={14} total={T} num={7} title="Who it serves" line="One evidence layer, read four ways." photo="ward-meeting" alt="Residents at a meeting in a community hall" variant="split" pos="50% 50%" />
+
+  <!-- Who it serves -->
+  <Page n={15} total={T} title="Who it serves">
+    <div class="panel community">
+      <h2 class="h2">One evidence base, multiple perspectives.</h2>
+      <p class="lede small narrow">The underlying evidence remains consistent across all audiences. Its presentation, language and level of detail are adapted to different informational needs, while preserving the same findings, qualifications and source references.</p>
+      <ul class="inner people">
+        {lenses.map((c) => (
+          <li>
+            <Photo name={c.photo} alt="" width={420} class="person-img" />
+            <div><h3 class="h3">{c.title}</h3><p class="small">{c.text}</p></div>
+          </li>
+        ))}
+      </ul>
+      <ul class="people helpers">
+        {contributors.map((c) => (
+          <li>
+            <Photo name={c.photo} alt="" width={300} class="person-img" />
+            <div><h3 class="h3">{c.title}</h3><p class="small">{c.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Page>
+
+  <!-- Chapter 08 · Roadmap -->
+  <Chapter n={16} total={T} num={8} title="Roadmap" line="One topic at a time, each cheaper than the last." photo="reservoir" alt="A low reservoir with cracked, dry banks" variant="split" pos="55% 50%" />
+
+  <!-- Roadmap -->
+  <Page n={17} total={T} title="Roadmap">
+    <div class="panel road">
+      <h2 class="h2">From local evidence to national infrastructure.</h2>
+      <p class="lede small road-lede">The initiative begins with a defined geographical scope and progressively expands its coverage across municipalities, public institutions and research areas. Each expansion builds upon the existing evidence infrastructure, methodologies and source relationships.</p>
+      <ol class="phases">
+        {phases.map((p) => (
+          <li class:list={[p.tag === "Now" && "is-now"]}>
+            <h3 class="h3">{p.title}</h3>
+            <p class="small"><b>{p.sub}.</b> {p.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="inner later">
+        <p class="h3">Potential areas of public-interest research</p>
+        <ul class="later-list">{laterTopics.map((t) => (<li>{t}</li>))}</ul>
+        <p class="small later-note">Each research area builds upon the same underlying evidence infrastructure, retaining common standards for data collection, source attribution, verification and public accessibility.</p>
+      </div>
+      <div class="products-cutout" aria-hidden="true"><Photo name="data-fellow-cutout" alt="" width={600} /></div>
+    </div>
+  </Page>
+
+
+  <!-- Chapter 09 · The ask -->
+  <Chapter n={18} total={T} num={9} title="The ask" line="Help us prove it in Cape Town." photo="asking-question" alt="A resident types a question on a phone beside a water container" variant="split" pos="45% 50%" />
+
+  <!-- What funding builds -->
+  <Page n={19} total={T} title="What funding builds">
+    <div class="who">
+      <div>
+        <h2 class="h2">What funding makes possible.</h2>
+        <p class="lede small fund-lede">Funding supports the development of the underlying evidence infrastructure, public-facing research capabilities and community participation mechanisms required to establish a sustainable public intelligence initiative.</p>
+        <ul class="fund">
+          {fund.map((f) => (<li><span class="fund-n">{f.n}</span><div><h3 class="h3">{f.title}</h3><p class="small">{f.text}</p></div></li>))}
+        </ul>
+        <div class="panel data-from">
+          <p class="eyebrow">Institutional structure</p>
+          <p class="small"><b>A hybrid public-interest and technology model.</b> An independent public-interest initiative oversees research priorities, evidence standards, public documentation and community participation. A separate technology entity undertakes the development and maintenance of the supporting digital infrastructure.</p>
+          <p class="small">Public-interest research, methodologies and community contributions remain accessible. The underlying software is developed as open-source infrastructure under the Apache 2.0 licence.</p>
+        </div>
+      </div>
+      <div class="ask-col">
+      <div class="ask-photo"><Photo name="youth-verification" alt="Three people checking sources together at a laptop" width={700} class="cover-img" /></div>
+      <div class="cta">
+        <h3 class="cta-h">Supporting the initial research programme</h3>
+        <p class="small">Establishing the Cape Town evidence base provides the foundation for a broader national public intelligence infrastructure.</p>
+        <p class="small">Initial funding will support the development of interconnected datasets, research methodologies, verification processes and public access mechanisms, creating a framework that can progressively extend across additional topics and municipalities.</p>
+        <div class="cta-contact">
+          <p class="cta-contact-l">Contact</p>
+          <a class="cta-mail" href="mailto:info@continuityos.co.za">info@continuityos.co.za</a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </Page>
+
+  <!-- Back cover -->
+  <Page n={20} total={T} title="Back cover" tone="dark" hard folio={false}>
+    <div class="cover-grid back-grid" aria-hidden="true"></div>
+    <div class="cover-top"><Fragment set:html={Mark} /><span>Public <b>Intelligence</b></span></div>
+    <p class="back-tag">{site.tagline}</p>
+    <ul class="back-links">
+      <li><a href={site.plan}>The plan: how the system works</a></li>
+      <li><a href={site.roadmap}>What we are building now</a></li>
+      <li><a href={site.github}>Code and methods on GitHub</a></li>
+    </ul>
+    <div class="back-legal">
+      <p>Code: Apache 2.0. City of Cape Town data used under its open data terms. Auditor-General figures from the MFMA reports 2023–24 and 2024–25.</p>
+      <p>Photographs are illustrations made with an image generator. They do not show real people or specific places. The result page on page 5 is an illustration, not real findings.</p>
+      <p>© {year} Public Intelligence</p>
+    </div>
+  </Page>
+</Book>
+
+<style>
+  /* ================= Page layouts (em: page is 57em x 40.4em, see .pg) ================= */
+  .push { margin-top: auto; }
+  .center { text-align: center; }
+  .narrow { max-width: 40em; }
+  .lede.center { margin-inline: auto; }
+  .h2 + .lede { margin-top: 0.5em; }
+
+  /* Status chips: what kind of knowledge a claim is */
+  .status { flex: none; font-family: var(--mono); font-size: 0.56em; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.35em 0.8em; border-radius: 0.15em; white-space: nowrap; text-align: center; min-width: 8.4em; }
+  .s-known { background: var(--ink); color: var(--paper); }
+  .s-estimated { background: #dcdcc6; color: #4c4e33; }
+  .s-reported { background: #ecd9b4; color: #6e4e15; }
+  .s-missing { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 0.1em var(--line); }
+  .s-unverified { background: transparent; color: var(--accent-ink); box-shadow: inset 0 0 0 0.1em var(--accent); }
+
+  /* 1 · Cover: see components/covers/FactSheetCover.astro. The back cover reuses its grid and logo row. */
+  .cover-grid {
+    position: absolute; inset: 0; opacity: 0.35; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48.5'%3E%3Cpath d='M14 0h28l14 24.25-14 24.25H14L0 24.25z' fill='none' stroke='%234a443a'/%3E%3C/svg%3E");
+    background-size: 2.6em auto;
+    mask-image: radial-gradient(circle at 72% 50%, #000 0, transparent 60%);
+  }
+  .cover-top { display: flex; align-items: center; gap: 0.6em; color: var(--on-deep); font-family: var(--serif); font-size: 1.3em; position: relative; }
+  .cover-top :global(svg) { width: 1.8em; height: 1.8em; }
+
+  /* 2 · Problem */
+  .why { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2em; position: relative; }
+  .why-text { padding: 1.3em 2.2em 7em; min-height: 0; }
+  .why-text .h2 { font-size: 1.85em; }
+  .why-text .lede { margin-top: 0.5em; font-size: 0.8em; line-height: 1.45; }
+  .why-text .body { font-size: 0.8em; margin-top: 0.5em; line-height: 1.45; }
+  .why-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; margin-top: 0.6em; }
+  .why-stats .stat-value { font-size: 2em; font-family: var(--display); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 1; }
+  .why-stats .stat-label { font-size: 0.86em; font-weight: 600; color: var(--ink); margin-top: 0.2em; }
+  .why-stats .small { font-size: 0.68em; line-height: 1.4; }
+  .why-photo { border-radius: 0.25em; overflow: hidden; position: relative; }
+  .why-photo :global(img) { position: absolute; inset: 0; }
+  .why-proof { position: absolute; left: 0; width: 32em; bottom: 1.2em; padding: 1em 1.6em; }
+  .why-proof p { font-size: 0.78em; }
+
+  /* 3 · Product */
+  .prod { flex: 1; display: grid; grid-template-columns: 19em 1fr; gap: 2em; }
+  .prod-text { display: flex; flex-direction: column; }
+  .prod-text .h2 { font-size: 1.75em; }
+  .prod-text .lede { margin-top: 1.1em; }
+  .prod-steps { margin-top: 1.2em; display: grid; gap: 0.7em; counter-reset: s; }
+  .prod-steps li { position: relative; padding-left: 2.2em; font-size: 0.8em; line-height: 1.45; counter-increment: s; }
+  .prod-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 0.08em var(--accent); color: var(--accent-ink); font-family: var(--serif); font-weight: 500; display: grid; place-items: center; font-size: 0.9em; }
+  .prod-steps b { color: var(--ink); }
+
+  /* 4 · Connect */
+  .conn { flex: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.6em; margin-top: 1.2em; }
+  .pillars { display: grid; gap: 0.9em; }
+  .pillars li { display: grid; grid-template-columns: 2.4em 1fr; gap: 0.7em; align-items: start; }
+  .pillars .tile-icon { width: 2.4em; height: 2.4em; margin: 0; background: none; place-items: start center; }
+  .pillars .tile-icon :global(svg) { width: 2.2em; height: 2.2em; }
+  .pillars .small { font-size: 0.76em; }
+  .compare { margin-top: 1.2em; display: grid; gap: 0.35em; font-size: 0.76em; }
+  .compare p { padding: 0.45em 0.9em; border-radius: 0.25em; background: var(--panel); }
+  .compare b { color: var(--ink); }
+  .compare .us { background: var(--deep); color: var(--on-deep); }
+  .compare .us b { color: #e0a98a; }
+  .kg { padding: 1.2em; display: flex; flex-direction: column; gap: 0.6em; justify-content: center; }
+
+  /* 5 · Trust */
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; margin-top: 0.8em; flex: 1; min-height: 0; margin-bottom: 0.9em; }
+  .trust-col { padding: 1.1em 1.5em; display: flex; flex-direction: column; }
+  .trust-col ul, .trust-col ol { flex: 1; align-content: space-evenly; }
+  .trust-col .h3 { font-size: 0.86em; }
+  .epi { display: grid; gap: 0.55em; }
+  .epi li { display: flex; gap: 0.9em; align-items: center; }
+  .epi .small { font-size: 0.7em; line-height: 1.35; }
+  .epi .status { background: none; box-shadow: none; color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 0.8em; letter-spacing: 0; text-transform: none; text-align: left; min-width: 6.2em; padding: 0; }
+  .loop { display: grid; gap: 0.55em; }
+  .loop li { display: flex; gap: 0.8em; align-items: center; }
+  .loop-n { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; box-shadow: inset 0 0 0 0.08em var(--ink); color: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-weight: 500; font-size: 0.8em; }
+  .loop b { color: var(--ink); font-size: 0.8em; }
+  .loop .small { font-size: 0.7em; line-height: 1.35; }
+  .trust-foot { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6em; align-items: end; }
+  .gates-title { font-size: 0.9em; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 0.6em; }
+  .gates-title span { width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--accent); color: var(--paper); display: grid; place-items: center; font-family: var(--serif); font-weight: 500; }
+  .gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5em; margin-top: 0.7em; }
+  .gates li { background: var(--panel); border-radius: 0.25em; padding: 0.6em 0.8em; display: flex; align-items: baseline; gap: 0.5em; }
+  .gates .h3 { font-size: 0.84em; }
+  .gate-n { font-family: var(--mono); font-size: 0.6em; color: var(--accent-ink); }
+  .princ { display: grid; gap: 0.25em; font-size: 0.6em; line-height: 1.35; }
+  .princ b { color: var(--ink); }
+
+  /* 6 · Start */
+  .start { display: grid; grid-template-columns: 1fr auto; gap: 1.6em; margin-top: 1.6em; align-items: start; }
+  .start-card { padding: 0; }
+  .start-card .inner { height: 100%; padding: 0.4em 0; background: none; border: 0; border-radius: 0; display: flex; flex-direction: column; }
+  .start-big { font-size: 2.4em; font-family: var(--serif); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 0.95; }
+  .start-label { font-size: 0.8em; margin-top: 0.6em; max-width: 12em; padding-bottom: 0.9em; margin-bottom: 1.1em; }
+  .start-q { margin: 0 0 1.6em; font-size: 0.82em; line-height: 1.4; color: var(--ink); max-width: 28em; }
+  .mini-stats { display: flex; gap: 2.4em; margin-top: auto; }
+  .ms-v { font-size: 1.4em; font-family: var(--display); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; line-height: 1; }
+  .ms-l { font-size: 0.66em; color: var(--muted); }
+  .start-card .src { margin-top: 1.2em; font-size: 0.5em; }
+  .start-photo { border-radius: 0.25em; overflow: hidden; position: relative; width: 15em; aspect-ratio: 4 / 5; }
+  .start-photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .seed-title { margin-top: 2em; font-weight: 600; color: var(--ink); font-size: 0.9em; }
+  .seed { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; column-gap: 1.4em; row-gap: 0; margin-top: 1.2em; }
+  .seed li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .seed .h3 { align-self: end; }
+  .seed .h3 { font-size: 0.92em; padding-bottom: 0.5em; border-bottom: 0.08em solid var(--ink); margin-bottom: 0.6em; }
+  .seed .small { font-size: 0.7em; line-height: 1.5; }
+
+  /* 7 · Already working */
+  .how { flex: 1; position: relative; overflow: hidden; padding: 1.4em 2em; }
+  .how .h2 { font-size: 1.75em; }
+  .how .lede { max-width: 40em; font-size: 0.74em; margin-top: 0.6em; }
+  .how-inner { margin-top: 1.4em; margin-right: 12em; padding: 0; background: none; border: 0; border-radius: 0; position: relative; z-index: 2; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4em; }
+  .tile-icon { width: 2.4em; height: 2.4em; margin-bottom: 0.4em; background: none; place-items: center start; }
+  .tile-icon :global(svg) { width: 1.9em; height: 1.9em; }
+  .tile .h3 { font-size: 0.95em; }
+  .tile .small { font-size: 0.62em; line-height: 1.4; }
+  .built { margin-top: 0.9em; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em 1.4em; }
+  .built li { position: relative; padding-left: 1.4em; font-size: 0.62em; line-height: 1.4; }
+  .built li::before { content: ""; position: absolute; left: 0.3em; top: 0.55em; width: 0.38em; height: 0.38em; border-radius: 50%; background: var(--ink); }
+  .how-cutout { position: absolute; right: -1em; bottom: 0; width: 15.5em; z-index: 1; }
+
+  /* 8 · Who it serves */
+  .community { flex: 1; padding: 1.8em 2em; display: flex; flex-direction: column; }
+  .people { margin-top: 1em; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1em 1.6em; padding: 1.2em 1.6em; align-content: start; }
+  .people li { display: grid; grid-template-columns: 6em 1fr; gap: 0.9em; align-items: center; }
+  .people :global(.person-img) { width: 6em; height: 6em; object-fit: cover; border-radius: 0.25em; }
+  .people .h3 { font-size: 0.95em; padding-bottom: 0.35em; border-bottom: 0.08em solid var(--ink); margin-bottom: 0.35em; }
+  .people .small { font-size: 0.72em; line-height: 1.4; }
+  .helpers { margin-top: 0.6em; padding: 0 1.6em; }
+  .helpers li { grid-template-columns: 3.6em 1fr; }
+  .helpers :global(.person-img) { width: 3.6em; height: 3.6em; }
+  .helpers .h3 { font-size: 0.8em; border: 0; padding: 0; margin-bottom: 0.15em; }
+  .helpers .small { font-size: 0.66em; }
+
+  /* 9 · Roadmap */
+  .road { flex: 1; position: relative; overflow: hidden; padding: 1.4em 2em; display: flex; flex-direction: column; }
+  .road .h2 { font-size: 1.75em; }
+  .road-lede { max-width: 40em; font-size: 0.74em; margin-top: 0.6em; }
+  .phases { margin-top: 0.9em; margin-right: 11em; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; position: relative; z-index: 2; }
+  .phases li { background: var(--paper); border-radius: 0.25em; padding: 0.8em 0.9em; }
+  .phases li.is-now { box-shadow: inset 0 0 0 0.1em var(--accent); }
+  .phases .h3 { font-size: 0.8em; margin-bottom: 0.35em; }
+  .phases .small { font-size: 0.58em; line-height: 1.38; }
+  .phases .small b { color: var(--ink); }
+  .later { margin-top: 1.2em; margin-right: 11em; padding: 0; background: none; border: 0; border-radius: 0; position: relative; z-index: 2; }
+  .later .h3 { font-size: 0.8em; }
+  .later-list { display: flex; flex-wrap: wrap; gap: 0.35em; margin-top: 0.5em; }
+  .later-list li { font-size: 0.6em; padding: 0.25em 0.8em; border-radius: 0.15em; background: var(--panel); color: var(--ink); }
+  .later-note { margin-top: 0.5em; font-size: 0.6em; color: var(--muted); }
+  .products-cutout { position: absolute; right: -1em; bottom: 0; width: 14em; z-index: 1; }
+
+
+  /* 11 · Funding */
+  .who { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.4em; }
+  .who .h2 { font-size: 1.65em; }
+  .fund-lede { font-size: 0.7em; margin-top: 0.5em; }
+  .fund { margin-top: 0.9em; display: grid; grid-template-columns: 1fr 1fr; gap: 1em 1.6em; }
+  .fund li { display: flex; gap: 0.8em; align-items: flex-start; }
+  .fund-n { font-family: var(--mono); font-size: 0.7em; color: var(--accent-ink); padding-top: 0.25em; }
+  .fund .h3 { font-size: 0.8em; margin-bottom: 0.25em; }
+  .fund .small { font-size: 0.6em; line-height: 1.4; }
+  .who > div:first-child { display: flex; flex-direction: column; }
+  .data-from { margin-top: auto; padding: 0.9em 1.2em; }
+  .data-from .eyebrow { margin-bottom: 0.4em; }
+  .data-from .eyebrow::before { display: none; }
+  .data-from .small { font-size: 0.6em; line-height: 1.4; }
+  .data-from .small + .small { margin-top: 0.4em; }
+  .data-from .small b { color: var(--ink); }
+  .ask-col { display: flex; flex-direction: column; gap: 1em; }
+  .ask-photo { flex: 1; border-radius: 0.25em; overflow: hidden; position: relative; min-height: 6em; }
+  .ask-photo :global(img) { position: absolute; inset: 0; }
+  .cta { background: var(--accent); border-radius: 0.25em; padding: 1.2em 1.6em; color: var(--paper); }
+  .cta-h { font-family: var(--serif); font-size: 1.3em; font-weight: 400; letter-spacing: -0.01em; line-height: 1.1; }
+  .cta .small { margin-top: 0.5em; font-size: 0.64em; line-height: 1.45; }
+  .cta-contact { margin-top: 1.1em; padding-top: 0.8em; border-top: 0.06em solid color-mix(in srgb, var(--paper) 45%, transparent); }
+  .cta-contact-l { font-family: var(--mono); font-size: 0.55em; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+  .cta-mail { display: inline-block; margin-top: 0.25em; font-family: var(--serif); font-size: 1em; color: var(--paper); text-decoration: none; border-bottom: 0.06em solid currentColor; }
+  .cta-btns { display: flex; gap: 0.6em; margin-top: 1em; flex-wrap: wrap; }
+
+  /* 12 · Back cover */
+  .back-grid { mask-image: radial-gradient(circle at 30% 30%, #000 0, transparent 60%); }
+  .back-tag { margin-top: auto; color: var(--on-deep); font-family: var(--display); font-size: 3.2em; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; position: relative; max-width: 11em; }
+  .back-links { margin-top: 1.2em; display: grid; gap: 0.4em; position: relative; }
+  .back-links a { color: #e0a98a; text-underline-offset: 0.25em; }
+  .back-legal { margin-top: 1.6em; display: grid; gap: 0.3em; font-size: 0.66em; color: var(--on-deep-muted); position: relative; max-width: 50em; }
+</style>

@@ -1,0 +1,125 @@
+/* Sketch diary: an A5 portrait field notebook. Pages are 28.6em x 40.4em (see .dpg). */
+@import "@fontsource/architects-daughter/400.css";
+@import "@fontsource/caveat/400.css";
+@import "@fontsource/caveat/600.css";
+
+:root {
+  --arch: "Architects Daughter", "Comic Neue", cursive;  /* labels and headings: architect's lettering */
+  --hand: "Caveat", "Segoe Print", cursive;              /* notes: quick pen handwriting */
+  --pen: #283447;                                         /* blue-black fountain-pen ink */
+  --graphite: #4b463f;
+  --cream: #f4efe3;
+}
+
+.dpage { aspect-ratio: 1 / 1.4142; background: var(--cream); }
+.dpg {
+  position: absolute; inset: 0;
+  font-size: 3.5cqw;
+  line-height: 1.35;
+  color: var(--graphite);
+  display: flex; flex-direction: column;
+  /* Faint dot grid, like a bullet notebook */
+  background-image: radial-gradient(circle, rgba(70, 60, 45, .26) 0.055em, transparent 0.075em);
+  background-size: 1.2em 1.2em;
+  background-position: 0.6em 0.6em;
+}
+/* Wider margin on the spine side, like a bound notebook. */
+.side-right .dpg { padding: 2.4em 2.2em 2.8em 3em; }
+.side-left .dpg { padding: 2.4em 3em 2.8em 2.2em; }
+
+.d-entry { position: absolute; top: 1.1em; font-family: var(--arch); font-size: 0.62em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.side-right .d-entry { right: 2.2em; }
+.side-left .d-entry { left: 2.2em; }
+.d-folio { position: absolute; bottom: 1.1em; font-family: var(--hand); font-size: 0.95em; color: var(--muted); }
+.side-right .d-folio { right: 2em; }
+.side-left .d-folio { left: 2em; }
+
+/* ---------- Writing ---------- */
+.d-h { font-family: var(--arch); font-weight: 400; font-size: 1.35em; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); line-height: 1.1; }
+.d-h small { display: block; font-size: .52em; letter-spacing: .16em; color: var(--accent-ink); margin-bottom: .45em; }
+/* Hand-drawn underline under a heading */
+.d-h::after {
+  content: ""; display: block; width: 62%; height: .32em; margin-top: .18em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 3, 80 8, 120 5 S 180 3, 198 6' fill='none' stroke='%23a4472a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+.note { font-family: var(--hand); font-size: 1.12em; line-height: 1.2; color: var(--pen); }
+.note + .note { margin-top: .5em; }
+.note b { font-weight: 600; }
+.note em { font-style: normal; color: var(--accent-ink); }
+.big-q { font-family: var(--hand); font-weight: 600; font-size: 1.75em; line-height: 1.05; color: var(--pen); }
+.label { font-family: var(--arch); font-size: .62em; letter-spacing: .12em; text-transform: uppercase; color: var(--graphite); }
+.tiny-src { font-family: var(--mono); font-size: .44em; line-height: 1.4; color: var(--muted); }
+/* Circled in red pen */
+.circled { position: relative; padding: 0 .15em; }
+.circled::before { content: ""; position: absolute; inset: -.12em -.3em; border: .07em solid var(--accent); border-radius: 50% 45% 55% 48% / 55% 50% 48% 52%; transform: rotate(-3deg); }
+.hl { background: linear-gradient(transparent 55%, rgba(185, 138, 53, .35) 55%, rgba(185, 138, 53, .35) 88%, transparent 88%); }
+
+/* ---------- Things stuck to the page ---------- */
+.sketch { position: relative; margin: 0; transform: rotate(var(--tilt, 0deg)); }
+/* Blend on the frame, not the image: the frame's tilt makes it its own layer, so a blend on the
+   image inside would only see the empty frame, not the notebook paper. */
+.sketch:has(.sketch-img) { mix-blend-mode: multiply; }
+/* Midjourney sketches are on white paper: multiply lets the notebook's paper show through. */
+.sketch-img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.12) contrast(1.04);
+  /* Soften the crop edges so a sketch fades into the page rather than ending on a hard line */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect; }
+.sketch-todo {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; text-align: center; padding: .6em;
+  border: .08em dashed rgba(75, 70, 63, .55); border-radius: .2em;
+  background: repeating-linear-gradient(-45deg, rgba(75, 70, 63, .05) 0 .3em, transparent .3em .9em);
+}
+.sketch-id { font-family: var(--mono); font-size: .5em; letter-spacing: .08em; color: var(--accent-ink); }
+.sketch-t { font-family: var(--hand); font-size: 1em; line-height: 1.1; color: var(--graphite); }
+.sketch-hint { font-family: var(--mono); font-size: .4em; color: var(--muted); }
+.taped::before {
+  content: ""; position: absolute; z-index: 2; top: -.55em; left: 50%; width: 4.2em; height: 1.1em; transform: translateX(-50%) rotate(-2.5deg);
+  background: rgba(214, 200, 160, .62); box-shadow: 0 .03em .08em rgba(0, 0, 0, .08);
+  clip-path: polygon(2% 0, 98% 4%, 100% 28%, 97% 52%, 100% 76%, 97% 100%, 3% 96%, 0 70%, 3% 46%, 0 22%);
+}
+.sticky {
+  position: relative; background: #efe2a9; padding: .7em .8em; box-shadow: 0 .12em .3em rgba(0, 0, 0, .14);
+  transform: rotate(var(--tilt, 2deg)); font-family: var(--hand); font-size: 1em; line-height: 1.15; color: var(--pen);
+}
+/* Box drawn by hand: uneven corners */
+.hand-box { border: .07em solid var(--graphite); border-radius: .9em .25em .8em .3em / .3em .8em .25em .9em; padding: .45em .6em; }
+.stamp {
+  display: inline-block; font-family: var(--mono); font-weight: 700; font-size: .56em; letter-spacing: .14em; text-transform: uppercase;
+  padding: .3em .7em; border: .14em solid currentColor; border-radius: .2em; transform: rotate(-4deg); opacity: .88;
+}
+.stamp-known { color: var(--ink); }
+.stamp-estimated { color: #5d6040; }
+.stamp-reported { color: #8a6418; }
+.stamp-missing { color: var(--muted); border-style: dashed; }
+.stamp-unverified { color: var(--accent-ink); }
+.check { list-style: none; padding: 0; }
+.check li { position: relative; padding-left: 1.4em; }
+.check li::before { content: "✓"; position: absolute; left: 0; top: -.05em; font-family: var(--hand); font-weight: 600; font-size: 1.25em; color: var(--accent-ink); }
+
+/* Hand-drawn diagrams (inline SVG, wobbled by the #pencil filter) */
+.hand-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hand-svg .ln { fill: none; stroke: var(--graphite); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hand-svg .red { stroke: var(--accent); }
+.hand-svg text { font-family: var(--arch); fill: var(--ink); }
+.hand-svg .t-hand { font-family: var(--hand); fill: var(--pen); }
+
+/* ---------- Cover and endpapers ---------- */
+.dpg-cover {
+  background-color: #2a2621;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 .06em, transparent .06em .16em),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 .06em, transparent .06em .14em),
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .06), transparent 60%);
+  background-size: auto; color: var(--on-deep); padding: 0 !important;
+}
+.dpg-endpaper {
+  background-color: #e8e0cf;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48.5'%3E%3Cpath d='M14 0h28l14 24.25-14 24.25H14L0 24.25z' fill='none' stroke='%23b8aa90' stroke-width='.8'/%3E%3C/svg%3E");
+  background-size: 2.2em auto;
+}
+/* Elastic band down the outer edge */
+.band { position: absolute; top: 0; bottom: 0; width: 1.05em; background: linear-gradient(90deg, #6b2c1a, #8c3a20 40%, #7a321c 60%, #5a2414); box-shadow: 0 0 .3em rgba(0, 0, 0, .45); z-index: 3; }
+.side-right .band { right: 2.4em; }
+.side-left .band { left: 2.4em; }

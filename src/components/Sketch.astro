@@ -1,0 +1,36 @@
+---
+// A sketch pasted into the diary. Put the Midjourney image in src/assets/sketches/ named after
+// its id (e.g. s04-collect.png); until then a pencilled placeholder shows where it goes.
+// Prompts for every sketch: docs/diary-sketches.md.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  id: string;
+  title: string;
+  alt: string;
+  /** Width / height, matching the prompt's --ar, e.g. "3 / 2". */
+  ratio: string;
+  class?: string;
+  width?: number;
+  /** Strip of tape over the top edge. */
+  tape?: boolean;
+  /** Slight tilt in degrees, like a print stuck in by hand. */
+  tilt?: number;
+}
+const { id, title, alt, ratio, class: cls = "", width = 900, tape = false, tilt = 0 } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/sketches/*.{png,jpg,jpeg,webp}", { eager: true });
+const key = Object.keys(files).find((k) => k.split("/").pop()!.replace(/\.\w+$/, "") === id);
+---
+<figure class:list={["sketch", cls, tape && "taped"]} style={`aspect-ratio: ${ratio}; --tilt: ${tilt}deg`}>
+  {key ? (
+    <Image src={files[key].default} alt={alt} width={width} format="webp" quality={82} loading="eager" class="sketch-img" />
+  ) : (
+    <div class="sketch-todo" role="img" aria-label={alt}>
+      <span class="sketch-id">{id}</span>
+      <span class="sketch-t">{title}</span>
+      <span class="sketch-hint">see docs/diary-sketches.md</span>
+    </div>
+  )}
+</figure>

@@ -1,0 +1,298 @@
+---
+// The sketch diary: how Public Intelligence works, as a designer's field notebook.
+// A5 portrait pages, same flipbook as the fact sheet. Sketches: src/assets/sketches/,
+// Midjourney prompts for each one: docs/diary-sketches.md.
+import "../styles/diary.css";
+import Book from "../layouts/Book.astro";
+import DiaryPage from "../components/DiaryPage.astro";
+import DiaryCover from "../components/covers/DiaryCover.astro";
+import Sketch from "../components/Sketch.astro";
+import WardMap from "../components/WardMap.astro";
+import { Mark } from "../data/mark";
+import { site, demo, epistemic, verifyLoop, gates, stats, phases, laterTopics } from "../data/content";
+
+const T = 16; // keep even, so the back cover closes the book
+const year = new Date().getFullYear();
+const contents = [
+  [3, "It starts with a question"], [4, "Unpack it"], [5, "Where: 118 wards"], [6, "Collect"],
+  [7, "Fingerprint"], [8, "Harmonise"], [9, "Five gates"], [10, "What do we know?"],
+  [11, "Found is not verified"], [12, "Connect it all"], [13, "The answer page"], [14, "Four lenses"], [15, "Next pages"],
+] as const;
+const stampClass = (s: string) => `stamp stamp-${s.toLowerCase()}`;
+---
+<Book
+  title={`${site.name} · Field notes: how it works`}
+  description="A designer's sketch diary of how Public Intelligence works: from a resident's question to verified, traceable evidence."
+  total={T}
+  pageW={420} pageH={594}
+  print={{ size: "A5 portrait", w: "148mm", h: "210mm" }}
+  pdfName="public-intelligence-field-notes.pdf"
+  pdfMax={620}
+  toolsLabel="Diary tools"
+>
+  <svg slot="defs" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Wobbles a clean SVG line so it reads as drawn by hand -->
+      <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1.5 8.5 5 1 8.5" fill="none" stroke="#4b463f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+  </svg>
+
+  <!-- 1 · Cover -->
+  <DiaryCover total={T} />
+
+  <!-- 2 · Inside cover: if found, and contents -->
+  <DiaryPage n={2} total={T} title="Inside cover and contents" tone="endpaper" folio={false}>
+    <div class="found hand-box">
+      <p class="label">If found, please return to</p>
+      <p class="note"><b>Public Intelligence</b><br />{site.github.replace("https://", "")}</p>
+    </div>
+    <h2 class="d-h contents-h">Contents</h2>
+    <ol class="contents">
+      {contents.map(([n, t]) => <li><span>{t}</span><i></i><b>{n}</b></li>)}
+    </ol>
+    <p class="note push">Read it like a notebook: the question first, then everything that has to happen before we can answer it honestly.</p>
+  </DiaryPage>
+
+  <!-- 3 · The question -->
+  <DiaryPage n={3} total={T} title="It starts with a question" entry="Entry 01">
+    <h2 class="d-h"><small>Start here</small>It starts with a question</h2>
+    <Sketch id="s01-question" title="A resident at a communal tap, wondering" alt="Pencil sketch of a woman filling a water container at a communal standpipe, looking up as if asking a question" ratio="960 / 1200" class="q-sketch" tape tilt={-1.5} />
+    <p class="big-q q-text">“{demo.query}”</p>
+    <p class="note">Not a dataset. A question a real person has. <em>Everything in this book works backwards from it.</em></p>
+  </DiaryPage>
+
+  <!-- 4 · Unpack it: place, topic, time -->
+  <DiaryPage n={4} total={T} title="Unpack the question" entry="Entry 02">
+    <h2 class="d-h"><small>Step 0</small>Unpack it</h2>
+    <p class="note q-small">“{demo.query}”</p>
+    <svg class="hand-svg unpack-svg" viewBox="0 0 300 70" aria-hidden="true" filter="url(#pencil)">
+      <path class="ln" d="M150 4 C 120 20, 70 30, 50 62" marker-end="url(#arrow)" />
+      <path class="ln" d="M150 4 C 151 25, 149 40, 150 62" marker-end="url(#arrow)" />
+      <path class="ln" d="M150 4 C 180 20, 230 30, 250 62" marker-end="url(#arrow)" />
+    </svg>
+    <div class="unpack">
+      {demo.resolved.map((r) => (
+        <div class="hand-box">
+          <p class="label">{r.k}</p>
+          <p class="note">{r.v}</p>
+        </div>
+      ))}
+    </div>
+    <Sketch id="s02-unpack" title="Magnifier over a street map" alt="Pencil and ink sketch of a magnifying glass resting on a hand-drawn street map" ratio="672 / 376" class="unpack-sketch" tilt={1.2} />
+    <p class="note push">Plain words in. A defined <em>place</em>, <em>topic</em> and <em>time</em> out. Now we know which records to open.</p>
+  </DiaryPage>
+
+  <!-- 5 · Where: the wards -->
+  <DiaryPage n={5} total={T} title="Where: 118 wards" entry="Entry 03">
+    <Sketch id="s03-skyline" title="Table Mountain skyline" alt="Loose pencil sketch of the Cape Town skyline with Table Mountain behind" ratio="1600 / 538" class="skyline" />
+    <h2 class="d-h"><small>Where</small>118 wards</h2>
+    <div class="map-row">
+      <WardMap class="d-map" />
+      <div class="map-notes">
+        {stats.map((s) => (
+          <div>
+            <p class="big-q">{s.value}</p>
+            <p class="note">{s.text}</p>
+            <p class="tiny-src">{s.source}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="note push">Every result is reported <span class="circled">per ward</span>, against that ward's own history.</p>
+  </DiaryPage>
+
+  <!-- 6 · Collect -->
+  <DiaryPage n={6} total={T} title="Collect" entry="Entry 04">
+    <h2 class="d-h"><small>Pipeline · 1 of 4</small>Collect</h2>
+    <Sketch id="s04-collect" title="Public records flowing into one archive box" alt="Architect's sketch of a municipal building, a folded map and loose papers flowing along arrows into an archive box" ratio="1232 / 928" tape tilt={1} />
+    <p class="note">Scheduled jobs fetch public datasets from municipal portals and mapping services.</p>
+    <div class="sticky" style="--tilt: -2.5deg">Raw → staged → harmonised.<br />Every record keeps a pointer back to its original file.</div>
+  </DiaryPage>
+
+  <!-- 7 · Fingerprint -->
+  <DiaryPage n={7} total={T} title="Fingerprint every file" entry="Entry 05">
+    <h2 class="d-h"><small>Pipeline · 2 of 4</small>Fingerprint</h2>
+    <Sketch id="s05-fingerprint" title="Fingerprint over a stack of documents" alt="Ink sketch of a large fingerprint drawn over a stack of documents" ratio="461 / 420" class="fp-sketch" tilt={-1} />
+    <p class="note">Each source file gets a <b>SHA-256</b> fingerprint. Same bytes, same print.</p>
+    <p class="note">The City changes a file upstream? The print changes, and an alert fires <em>before</em> it can break anything downstream.</p>
+  </DiaryPage>
+
+  <!-- 8 · Harmonise -->
+  <DiaryPage n={8} total={T} title="Harmonise" entry="Entry 06">
+    <h2 class="d-h"><small>Pipeline · 3 of 4</small>Harmonise</h2>
+    <Sketch id="s06-harmonise" title="Exploded layers: map, grid, timeline" alt="Blueprint-style exploded drawing of stacked transparent layers: a map, a grid of records and a timeline, aligned by dotted guide lines" ratio="960 / 1200" class="layers-sketch" tape />
+    <p class="note">Line up ward codes, place names and dates across every dataset.</p>
+    <p class="note">Write down every transformation, so <span class="hl">anyone can redo it</span> and get the same answer.</p>
+  </DiaryPage>
+
+  <!-- 9 · Validate: five gates -->
+  <DiaryPage n={9} total={T} title="Five gates" entry="Entry 07">
+    <h2 class="d-h"><small>Pipeline · 4 of 4</small>Five gates</h2>
+    <Sketch id="s07-gates" title="Five gates along a path" alt="Perspective pencil sketch of a path passing through five simple gates in a row" ratio="1344 / 761" class="gates-sketch" tilt={0.8} />
+    <ul class="check gates">
+      {gates.map((g) => <li class="note"><b>{g.title}.</b> {g.text}</li>)}
+    </ul>
+    <p class="note push">Nothing enters the evidence layer until it passes <span class="circled">all five</span>.</p>
+  </DiaryPage>
+
+  <!-- 10 · What do we know? -->
+  <DiaryPage n={10} total={T} title="What do we actually know?" entry="Entry 08">
+    <h2 class="d-h"><small>Trust</small>What do we actually know?</h2>
+    <ul class="statuses">
+      {epistemic.map((e) => (
+        <li>
+          <span class={stampClass(e.status)}>{e.status}</span>
+          <p class="note">{e.text}</p>
+        </li>
+      ))}
+    </ul>
+    <Sketch id="s08-ledger" title="Magnifier over a ledger" alt="Pencil sketch of a magnifying glass over an open ledger with columns of handwritten marks" ratio="1305 / 691" class="push" tilt={-0.8} />
+    <p class="note">Gaps stay visible. We don't fill them with guesses.</p>
+  </DiaryPage>
+
+  <!-- 11 · Verification loop -->
+  <DiaryPage n={11} total={T} title="Found is not verified" entry="Entry 09">
+    <h2 class="d-h"><small>Trust</small>Found ≠ verified</h2>
+    <svg class="hand-svg loop-svg" viewBox="0 0 300 230" role="img" aria-label={`Loop: ${verifyLoop.map((v) => v.title).join(", then ")}`} filter="url(#pencil)">
+      <ellipse class="ln" cx="150" cy="118" rx="96" ry="78" stroke-dasharray="3 6" />
+      <path class="ln" d="M196 52 C 226 70, 240 90, 244 110" marker-end="url(#arrow)" />
+      <path class="ln" d="M236 160 C 220 182, 198 192, 178 196" marker-end="url(#arrow)" />
+      <path class="ln" d="M104 186 C 80 176, 64 160, 58 140" marker-end="url(#arrow)" />
+      <path class="ln red" d="M66 82 C 80 60, 100 46, 120 42" marker-end="url(#arrow)" />
+      <text x="150" y="36" text-anchor="middle" font-size="14">1 · IDENTIFIED</text>
+      <text x="262" y="132" text-anchor="middle" font-size="14">2 · DISCLOSED</text>
+      <text x="150" y="216" text-anchor="middle" font-size="14">3 · REVIEWED</text>
+      <text x="38" y="112" text-anchor="middle" font-size="14">4 · VERIFIED</text>
+      <text class="t-hand" x="150" y="112" text-anchor="middle" font-size="20">a new source</text>
+      <text class="t-hand" x="150" y="134" text-anchor="middle" font-size="20">goes round once</text>
+    </svg>
+    <Sketch id="s09-review" title="Two people checking documents" alt="Loose sketch of two people at a table comparing printed documents and a laptop" ratio="887 / 501" class="review-sketch" tape tilt={1.5} />
+    <p class="note push">Shown as <span class="stamp stamp-unverified">unverified</span> until reviewed for authenticity, publisher, licence, method and privacy.</p>
+  </DiaryPage>
+
+  <!-- 12 · Connect -->
+  <DiaryPage n={12} total={T} title="Connect it all" entry="Entry 10">
+    <h2 class="d-h"><small>The layer</small>Connect it all</h2>
+    <Sketch id="s10-graph" title="Pin board with string between cards" alt="Sketch of a pin board with cards, a map and photos joined by string between pins" ratio="730 / 960" class="graph-sketch" tape tilt={-1} />
+    <p class="note">Datasets, institutions, reports and their sources, joined into one layer.</p>
+    <p class="note">Every link remembers <em>where it came from</em>.</p>
+  </DiaryPage>
+
+  <!-- 13 · The answer page, wireframe -->
+  <DiaryPage n={13} total={T} title="The answer page" entry="Entry 11">
+    <h2 class="d-h"><small>Wireframe</small>The answer page</h2>
+    <div class="wire">
+      <div class="hand-box wire-q">⌕ <span>{demo.query}</span></div>
+      <div class="wire-chips">{demo.resolved.map((r) => <span class="hand-box">{r.k}</span>)}</div>
+      <ul class="wire-rows">
+        {demo.claims.map((c) => (
+          <li class="hand-box"><span class={stampClass(c.status)}>{c.status}</span><span class="note">{c.text}</span></li>
+        ))}
+        <li class="hand-box wire-found"><span class="stamp stamp-unverified">Unverified</span><span class="note">{demo.candidate.text}</span></li>
+      </ul>
+    </div>
+    <p class="note push">Each line: what we know, what kind of knowing it is, and a link to the source.</p>
+    <p class="tiny-src">Illustration, not real findings.</p>
+  </DiaryPage>
+
+  <!-- 14 · Four lenses -->
+  <DiaryPage n={14} total={T} title="Four lenses" entry="Entry 12">
+    <h2 class="d-h"><small>Who it's for</small>Same facts, four lenses</h2>
+    <Sketch id="s11-lenses" title="Four quick portrait studies" alt="Page of four quick pencil portrait studies side by side: a resident, a journalist, a councillor and a researcher" ratio="1536 / 768" tilt={0.6} />
+    <ol class="lens-names">{demo.lenses.map((l) => <li class="label">{l}</li>)}</ol>
+    <p class="note">The lens changes the words and the level of detail.</p>
+    <p class="note"><span class="circled">Never the facts.</span></p>
+    <div class="sticky lens-sticky" style="--tilt: 2deg">Resident: plain words.<br />Researcher: the data and the method.<br />Same claims, same sources.</div>
+  </DiaryPage>
+
+  <!-- 15 · Next pages -->
+  <DiaryPage n={15} total={T} title="Next pages" entry="Entry 13">
+    <h2 class="d-h"><small>Roadmap</small>Next pages</h2>
+    <Sketch id="s12-road" title="Winding road with four flags" alt="Pencil sketch of a winding road receding into hills, with four small flags along it" ratio="1142 / 681" tape tilt={-0.6} />
+    <ol class="phases">
+      {phases.map((p) => <li><span class="label">{p.tag}</span><p class="note"><b>{p.title}.</b> {p.sub}.</p></li>)}
+    </ol>
+    <p class="label later-h">Later topics, scribbled</p>
+    <p class="note later">{laterTopics.join(" · ")}</p>
+  </DiaryPage>
+
+  <!-- 16 · Back cover -->
+  <DiaryPage n={16} total={T} title="Back cover" tone="cover" hard folio={false}>
+    <div class="band" aria-hidden="true"></div>
+    <div class="back">
+      <Fragment set:html={Mark} />
+      <p class="note">{site.tagline}</p>
+      <p class="tiny-src">Sketches are illustrations made with an image generator. They do not show real people or places. © {year} Public Intelligence</p>
+    </div>
+  </DiaryPage>
+</Book>
+
+<style is:global>
+  /* Global: several of these classes go on the Sketch component. Diary page only. */
+  /* Cover */
+  .back { position: absolute; left: 5.2em; right: 2.6em; bottom: 3em; display: grid; gap: .8em; color: var(--on-deep); }
+  .back :global(svg) { width: 2.2em; height: 2.2em; }
+  .back .note { color: var(--on-deep); font-size: 1.3em; }
+  .back .tiny-src { color: var(--on-deep-muted); }
+
+  /* Inside cover */
+  .found { background: var(--cream); margin-bottom: 1.6em; transform: rotate(-1deg); }
+  .contents-h { margin-bottom: .6em; }
+  .contents { list-style: none; padding: 0; display: grid; gap: .28em; }
+  .contents li { display: flex; align-items: baseline; gap: .4em; font-family: var(--hand); font-size: 1.05em; color: var(--pen); }
+  .contents i { flex: 1; border-bottom: .08em dotted var(--graphite); opacity: .5; }
+  .contents b { font-weight: 600; }
+
+  /* Pages */
+  .d-h { margin-bottom: .8em; }
+  .push { margin-top: auto; }
+  .q-sketch { width: 64%; margin: .4em auto 1em; }
+  .q-text { margin-bottom: .6em; }
+  .q-small { text-align: center; }
+  .unpack-svg { margin: .2em 0 .1em; }
+  .unpack { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+  .unpack .note { font-size: .95em; }
+  .unpack-sketch { width: 78%; margin: 1.1em auto .6em; }
+  .skyline { margin: -.6em -.4em .6em; }
+  .map-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: .8em; align-items: start; }
+  .d-map svg path { fill: transparent; stroke: rgba(75, 70, 63, .7); stroke-width: .7; }
+  .map-notes { display: grid; gap: .7em; }
+  .map-notes .big-q { font-size: 1.5em; }
+  .map-notes .note { font-size: .95em; }
+  .fp-sketch { width: 86%; margin: 0 auto 1em; }
+  .layers-sketch { width: 80%; margin: .2em auto 1em; }
+  .gates-sketch { width: 80%; margin: 0 auto; }
+  .gates { display: grid; gap: .25em; margin-top: .9em; }
+  .gates .note { font-size: 1em; }
+  .statuses { list-style: none; padding: 0; display: grid; gap: .65em; }
+  .statuses li { display: grid; grid-template-columns: 6.4em 1fr; gap: .5em; align-items: start; }
+  .statuses .stamp { justify-self: start; margin-top: .25em; }
+  .statuses .note { font-size: .98em; }
+  .loop-svg { width: 84%; margin: 0 auto; }
+  .review-sketch { width: 74%; margin: .4em auto .6em; }
+  .graph-sketch { width: 70%; margin: .4em auto 1em; }
+  .wire { display: grid; gap: .55em; }
+  .wire-q { font-family: var(--hand); font-size: 1.05em; color: var(--pen); }
+  .wire-chips { display: flex; gap: .4em; }
+  .wire-chips span { font-family: var(--arch); font-size: .55em; letter-spacing: .12em; text-transform: uppercase; padding: .3em .7em; }
+  .wire-rows { list-style: none; padding: 0; display: grid; gap: .45em; }
+  .wire-rows li { display: grid; grid-template-columns: 5.8em 1fr; gap: .4em; align-items: center; }
+  .wire-rows .note { font-size: .9em; }
+  .wire-rows .stamp { justify-self: start; }
+  .wire-found { border-style: dashed; }
+  .lens-names { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin: .5em 0 1em; }
+  .lens-names li { font-size: .5em; }
+  .lens-sticky { margin-top: auto; width: 78%; align-self: flex-end; }
+  .phases { list-style: none; padding: 0; display: grid; gap: .35em; margin-top: 1em; }
+  .phases li { display: grid; grid-template-columns: 3.6em 1fr; align-items: baseline; }
+  .phases .label { color: var(--accent-ink); }
+  .phases .note { font-size: 1em; }
+  .later-h { margin-top: auto; }
+  .later { font-size: 1em; margin-top: .2em; }
+</style>

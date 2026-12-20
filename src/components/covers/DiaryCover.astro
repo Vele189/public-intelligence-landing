@@ -1,0 +1,27 @@
+---
+// Diary cover: page 1 of the sketch diary, also shown on the shelf (pages/index.astro).
+import "../../styles/diary.css";
+import DiaryPage from "../DiaryPage.astro";
+import { Mark } from "../../data/mark";
+interface Props { total: number }
+const { total } = Astro.props;
+---
+<DiaryPage n={1} total={total} title="Cover" tone="cover" hard folio={false}>
+  <div class="band" aria-hidden="true"></div>
+  <div class="cover-label">
+    <Fragment set:html={Mark} />
+    <p class="label">Field notes · No. 01</p>
+    <h1 class="cover-h">How Public Intelligence works</h1>
+    <p class="note">Sketches, blueprints and working notes. Cape Town.</p>
+  </div>
+</DiaryPage>
+
+<style>
+  .cover-label {
+    position: absolute; left: 3.2em; right: 5.4em; top: 7em; padding: 1.4em 1.4em 1.2em;
+    background: var(--cream); color: var(--ink); box-shadow: 0 .15em .5em rgba(0,0,0,.45);
+    border-radius: .15em; display: grid; gap: .5em;
+  }
+  .cover-label :global(svg) { width: 2.2em; height: 2.2em; }
+  .cover-h { font-family: var(--arch); font-weight: 400; font-size: 1.6em; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; }
+</style>
