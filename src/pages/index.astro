@@ -44,14 +44,12 @@ import { site } from "../data/content";
         <span class="book-inside" aria-hidden="true"></span>
         <span class="book-cover" aria-hidden="true"><DiaryCover total={16} /><span class="book-lining"></span></span>
       </span>
-      <span class="book-cap"><b>Field notes</b> How it works, in sketches</span>
     </a>
     <a class="book book-fact" href="/fact-sheet" aria-label="Open the fact sheet for funders and partners">
       <span class="book-body">
         <span class="book-inside" aria-hidden="true"></span>
         <span class="book-cover" aria-hidden="true"><FactSheetCover total={20} /><span class="book-lining"></span></span>
       </span>
-      <span class="book-cap"><b>Fact sheet</b> For funders and partners</span>
     </a>
   </main>
 
@@ -85,7 +83,7 @@ import { site } from "../data/content";
     height: 100vh; display: flex; align-items: center; justify-content: center; gap: clamp(60px, 7vw, 120px);
     perspective: 2200px;
   }
-  .book { display: grid; justify-items: center; gap: 26px; text-decoration: none; color: var(--on-deep); outline: none; }
+  .book { display: block; text-decoration: none; color: var(--on-deep); outline: none; }
   .book-body { position: relative; display: block; height: var(--h); transition: transform .35s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
   .book-diary .book-body { width: calc(var(--h) / 1.4142); }
   .book-fact .book-body { width: calc(var(--h) * 1.4142); }
@@ -113,17 +111,13 @@ import { site } from "../data/content";
   /* Hover and focus: the book lifts and the cover starts to lift away from the pages */
   .book:hover .book-body, .book:focus-visible .book-body { transform: translateY(-8px); }
   .book:hover .book-cover, .book:focus-visible .book-cover { transform: rotateY(-14deg); box-shadow: 10px 2px 6px rgba(0,0,0,.35), 0 30px 44px rgba(0,0,0,.5); }
-  .book:focus-visible .book-cap b { text-decoration: underline; text-underline-offset: 5px; }
+  .book:focus-visible .book-body { outline: 3px solid var(--ochre); outline-offset: 8px; }
 
   /* Click: the cover swings open, the other book fades */
   .book.opening .book-cover { transform: rotateY(-115deg); }
   .book.opening .book-body { transform: translateY(-8px) scale(1.04); }
   :global(body.leaving) .book:not(.opening) { opacity: 0; transition: opacity .4s ease; }
-  :global(body.leaving) .book-cap { opacity: 0; transition: opacity .3s ease; }
 
-  .book-cap { display: grid; justify-items: center; gap: 4px; font-family: var(--mono); font-size: 13px; letter-spacing: .06em; color: var(--on-deep-muted); text-align: center; }
-  .book-cap b { font-family: var(--serif); font-weight: 400; font-size: 21px; letter-spacing: 0; color: var(--on-deep); }
-  .book:hover .book-cap b { color: #e0a98a; }
 
   /* Small windows: the same notice as the books */
   .too-small { display: none; }
