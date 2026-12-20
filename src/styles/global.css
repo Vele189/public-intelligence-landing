@@ -139,19 +139,25 @@ ul, ol { padding: 0; list-style: none; }
 /* ---------- Spine: shading where the page bends into the binding (flipbook only) ---------- */
 .gutter { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 50; }
 html[data-mode="flip"] .gutter { display: block; }
-/* Left page: light falls off towards the spine on the right, with a soft crease. */
+/* Left page: the paper curves down into the binding on the right. Deep crease, a long soft
+   fall-off across the curve, a faint lift where the curve meets the flat page. Multiply keeps
+   the shading looking like shadow on paper and on photos alike. */
 .side-left .gutter {
+  mix-blend-mode: multiply;
   background:
-    linear-gradient(to left, rgba(0,0,0,.30) 0, rgba(0,0,0,.14) 1.2%, rgba(0,0,0,.06) 3.5%, rgba(0,0,0,0) 9%),
-    linear-gradient(to left, rgba(255,255,255,0) 9%, rgba(255,255,255,.10) 14%, rgba(255,255,255,0) 22%),
-    linear-gradient(to right, rgba(0,0,0,.05) 0, rgba(0,0,0,0) 4%);
+    linear-gradient(to left, rgba(40,30,20,.62) 0, rgba(40,30,20,.38) .8%, rgba(40,30,20,.20) 2.6%, rgba(40,30,20,.09) 6%, rgba(40,30,20,.03) 11%, rgba(40,30,20,0) 17%),
+    linear-gradient(to right, rgba(0,0,0,.06) 0, rgba(0,0,0,0) 3%);
 }
-/* Right page: mirror image. */
+.side-left .gutter::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: linear-gradient(to left, rgba(255,250,240,0) 13%, rgba(255,250,240,.10) 18%, rgba(255,250,240,0) 26%); }
+/* Right page: mirror image, a touch darker (light comes from the left). */
 .side-right .gutter {
+  mix-blend-mode: multiply;
   background:
-    linear-gradient(to right, rgba(0,0,0,.34) 0, rgba(0,0,0,.16) 1.2%, rgba(0,0,0,.07) 3.5%, rgba(0,0,0,0) 10%),
-    linear-gradient(to right, rgba(255,255,255,0) 10%, rgba(255,255,255,.10) 15%, rgba(255,255,255,0) 23%),
-    linear-gradient(to left, rgba(0,0,0,.05) 0, rgba(0,0,0,0) 4%);
+    linear-gradient(to right, rgba(40,30,20,.68) 0, rgba(40,30,20,.42) .8%, rgba(40,30,20,.22) 2.6%, rgba(40,30,20,.10) 6%, rgba(40,30,20,.035) 11%, rgba(40,30,20,0) 18%),
+    linear-gradient(to left, rgba(0,0,0,.06) 0, rgba(0,0,0,0) 3%);
 }
+.side-right .gutter::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: linear-gradient(to right, rgba(255,250,240,0) 14%, rgba(255,250,240,.10) 19%, rgba(255,250,240,0) 27%); }
 /* Covers are stiff board: a lighter hinge, no curl. */
 .page[data-density="hard"] .gutter { opacity: .55; }

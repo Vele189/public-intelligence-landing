@@ -44,7 +44,7 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
     <p class="too-small-sub">Open this fact sheet on a laptop or desktop, or make the window larger.</p>
   </div>
 
-  <!-- Flipbook chrome (desktop): small tool box top right, logo bottom right, progress bar -->
+  <!-- Flipbook chrome (desktop): small tool box top right, progress bar -->
   <div class="tools" role="toolbar" aria-label="Fact sheet tools">
     <button type="button" id="t-lens" aria-label="Magnifier: enlarge text under the pointer" aria-pressed="true" data-tip="Magnifier">
       <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/><path d="M7 8.5h6M7 11.5h4" stroke-width="1.4"/><path class="off" d="M20 3.5 3.5 20"/></svg>
@@ -64,9 +64,6 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
   </div>
   <!-- Magnifier (flipbook, mouse only): a copy of the page under the pointer, drawn at 2x -->
   <div class="loupe" id="loupe" aria-hidden="true"><div class="loupe-in" id="loupe-in"></div></div>
-  <a class="big-logo" href={site.github} aria-label="Public Intelligence on GitHub">
-    <Fragment set:html={Mark} /><span>PUBLIC<br /><b>INTELLIGENCE</b></span>
-  </a>
 
   <!-- PDF chrome (?view=pdf) -->
   <header class="pdf-bar">
@@ -496,7 +493,15 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
         soundBtn.setAttribute("aria-pressed", String(soundOn));
         soundBtn.dataset.tip = soundOn ? "Page sound: on" : "Page sound: off";
       });
-      addEventListener("resize", () => requestAnimationFrame(() => pf.update()));
+      // Re-lay the pages whenever the book area changes size, not only on window resize (zoom,
+      // full screen, late styles). Otherwise page-flip keeps its old page size and the centre
+      // crease no longer lines up with the seam.
+      let lastW = wrap.clientWidth;
+      new ResizeObserver(() => {
+        if (wrap.clientWidth === lastW) return;
+        lastW = wrap.clientWidth;
+        requestAnimationFrame(() => pf.update());
+      }).observe(wrap);
 
       // Magnifier. The lens holds a copy of the page under the pointer, laid out at ZOOM times
       // the page width. Every size on a page is relative to its width, so the copy re-flows
@@ -599,12 +604,11 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
   /* ================= Flipbook mode (desktop) ================= */
   :global(html[data-mode="flip"]) body { height: 100vh; overflow: hidden; background: #1b1915; }
   :global(html[data-mode="flip"]) .pdf-bar { display: none; }
-  :global(html[data-mode="flip"]) .stage { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 70px 0 40px; }
+  :global(html[data-mode="flip"]) .stage { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 66px 0 48px; }
   /* Spread = two landscape pages: width = 2 x 1.4142 x height. */
-  :global(html[data-mode="flip"]) #book-wrap { position: relative; width: min(calc(100vw - 180px), calc((100vh - 190px) * 2.8284)); }
+  :global(html[data-mode="flip"]) #book-wrap { position: relative; width: min(calc(100vw - 136px), calc((100vh - 124px) * 2.8284)); }
   :global(html.zoomed[data-mode="flip"]) body { overflow: auto; }
   :global(html.zoomed[data-mode="flip"]) .stage { height: auto; min-height: 100vh; justify-content: flex-start; align-items: flex-start; padding: 70px 60px 60px; width: max-content; }
-  :global(html.zoomed) .big-logo { display: none !important; }
   :global(html.zoomed[data-mode="flip"]) #book-wrap { width: calc(100vw * 1.6); }
   :global(html[data-mode="flip"]) #book:not(.ready) { visibility: hidden; }
   :global(html[data-mode="flip"]) #book { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.45)); }
@@ -684,15 +688,8 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
   #t-sound[aria-pressed="false"] .mute { display: inline; }
   #t-sound[aria-pressed="false"] .wave { display: none; }
 
-  .big-logo {
-    position: fixed; right: 30px; bottom: 22px; z-index: 5; display: none; align-items: center; gap: 12px;
-    color: var(--on-deep); text-decoration: none; font-family: var(--mono); font-size: 15px; line-height: 1.1; letter-spacing: 0.14em;
-  }
-  .big-logo :global(svg) { width: 46px; height: 46px; }
-  .big-logo b { color: var(--ochre); font-weight: 400; }
-  :global(html[data-mode="flip"]) .big-logo { display: flex; }
 
-  .progress { display: none; position: relative; width: min(560px, 50vw); height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); cursor: pointer; }
+  .progress { display: none; position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; width: min(560px, 50vw); height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); cursor: pointer; }
   :global(html[data-mode="flip"]) .progress { display: block; }
   :global(html.zoomed) .progress { display: none !important; }
   .progress-thumb { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--ochre); transition: left .4s ease; }
@@ -729,7 +726,7 @@ const Mark = `<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 2h14l7 13-
 
   @page { size: A4 landscape; margin: 0; }
   @media print {
-    .pdf-bar, .tools, .big-logo, .progress, .corner, .edge { display: none !important; }
+    .pdf-bar, .tools, .progress, .corner, .edge { display: none !important; }
     :global(html) body { background: #fff !important; }
     #book { padding: 0 !important; gap: 0 !important; max-width: none !important; }
     :global(.page) { width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none !important; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
