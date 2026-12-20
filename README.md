@@ -7,10 +7,11 @@ The page is a 12-page fact sheet for funders and partners, made of real HTML pag
 | View | When | How |
 |---|---|---|
 | Flipbook | Screens at least 900px wide and 560px tall | Two-page spreads with page-curl turning ([page-flip](https://github.com/Nodlik/StPageFlip), MIT) on a plain background. Tools top right: zoom, full screen, page sound (made in the browser, no audio file), save as PDF. Corner arrows, arrow keys and a progress bar. |
-| PDF view | Phones and small windows | Pages stacked like a PDF viewer, with a page counter |
+| Small screen notice | Windows under 900px wide or 560px tall (phones, tablets, small windows) | Shows "We are better on bigger screens". The site is built for laptops and desktops only. |
+| PDF view | `?view=pdf` | Pages stacked like a PDF viewer, with a page counter |
 | Print | "Save as PDF" button | One page per A4 landscape sheet |
 
-Force a view with `?view=flip` or `?view=pdf`. Link to a page with `#page-7`.
+Force a view with `?view=flip` or `?view=pdf`. Resizing the window across the 900 x 560 limit reloads the page in the right view. Link to a page with `#page-7`.
 
 ## Run
 
